@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>연예인 유튜브 채널</title>
+<meta name="description" content="연예인 개인 유튜브 채널 모아보기">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#0f0f0f);--panel:light-dark(#ffffff,#181818);--ink:light-dark(#111,#f1f1f1);--mute:light-dark(#666,#a3a3a3);--line:light-dark(#e2e2de,#2a2a2a);--hover:light-dark(#efefec,#222);--sel:light-dark(#fff0ef,#2b1615);--chip:light-dark(#ececea,#272727);--red:#e8251a;--blue:light-dark(#065fd4,#3ea6ff)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Pretendard,"Malgun Gothic",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0 6px 0 0;white-space:nowrap;display:flex;align-items:center;gap:8px}
+h1 i{width:26px;height:18px;border-radius:5px;background:var(--red);position:relative}
+h1 i::after{content:"";position:absolute;left:10px;top:5px;border:4px solid transparent;border-left:7px solid #fff;border-right:0}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:7px 13px;border-radius:8px;font-weight:600;color:var(--mute);min-height:36px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.seg button b{font-weight:500;opacity:.7;margin-left:4px;font-size:13px}
+#q{flex:1 1 160px;max-width:260px;height:38px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
+.tools{display:flex;align-items:center;gap:10px;margin-left:auto}
+.auto{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);white-space:nowrap}
+.auto input{width:18px;height:18px;accent-color:var(--red)}
+#ref{border:0;background:var(--red);color:#fff;font-weight:700;padding:0 16px;height:38px;border-radius:10px;white-space:nowrap}
+#ref:disabled{opacity:.6;cursor:default}
+#st{font-size:13px;color:var(--mute);white-space:nowrap}
+.units{font-size:12px;color:var(--mute);white-space:nowrap}
+.btn-red{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:20px;background:var(--red);color:#fff;text-decoration:none;font-weight:700}
+.ghost{border:1px solid var(--line);background:none;border-radius:10px;height:38px;padding:0 12px;font-weight:600}
+#bar{height:3px;background:var(--red);width:0;transition:width .3s}
+</style>
+<header>
+  <h1><i></i>연예인 유튜브 채널</h1>
+  <div class="seg" id="gseg">
+    <button data-g="m" aria-pressed="true">남자<b id="cm"></b></button>
+    <button data-g="f" aria-pressed="false">여자<b id="cf"></b></button>
+  </div>
+  <div class="seg" id="sseg">
+    <button data-s="subs" aria-pressed="true">구독자순</button>
+    <button data-s="name" aria-pressed="false">이름순</button>
+    <button data-s="hot" aria-pressed="false">최근 한 달 인기순</button>
+  </div>
+  <input id="q" type="search" placeholder="이름·채널 검색 ( / )" autocomplete="off">
+  <div class="tools">
+    <label class="auto"><input type="checkbox" id="auto" checked>홈에서 바로 재생</label>
+    <span id="st"></span>
+    <span id="units" class="units"></span>
+    <button id="set" class="ghost">설정</button>
+    <button id="ref">새로고침</button>
+  </div>
+</header>
+<div id="bar"></div>
+
+<style>
+main{flex:1;display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);min-height:0}
+#list{overflow-y:auto;border-right:1px solid var(--line);background:var(--panel)}
+.row{display:grid;grid-template-columns:30px 40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);cursor:pointer;width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left}
+.row:hover{background:var(--hover)}
+.row.on{background:var(--sel)}
+.row.on .nm{color:var(--red)}
+.rk{font-size:13px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.av{width:40px;height:40px;border-radius:50%;background:var(--line);object-fit:cover;display:block}
+.nm{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.num{text-align:right;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.num b{display:block;font-size:14px}
+.num span{color:var(--mute);font-size:12px}
+.k{color:var(--red)}
+.empty{padding:30px 16px;color:var(--mute)}
+</style>
+<main>
+<div id="list" role="list"></div>
+
+<style>
+#view{overflow-y:auto;padding:16px 24px 60px}
+.hint{max-width:520px;margin:12vh auto;text-align:center;color:var(--mute);font-size:16px}
+.hint b{display:block;color:var(--ink);font-size:22px;margin-bottom:8px}
+.kbd{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 7px;font-size:13px;background:var(--panel)}
+.banner{aspect-ratio:6.2/1;border-radius:16px;background:var(--chip) center/cover no-repeat;margin-bottom:18px}
+.chead{display:flex;gap:22px;align-items:center;margin-bottom:6px}
+.chead>img{width:150px;height:150px;border-radius:50%;object-fit:cover;background:var(--chip);flex:none}
+.who{font-size:13px;color:var(--mute);font-weight:600}
+.chead h2{font-size:34px;line-height:1.1;margin:2px 0 8px;display:flex;align-items:center;gap:8px}
+.chead h2 svg{width:22px;height:22px;flex:none}
+.meta{font-size:14px;color:var(--mute)}
+.meta b{color:var(--ink)}
+.desc{font-size:14px;color:var(--mute);margin-top:6px;max-width:720px;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.desc.open{-webkit-line-clamp:unset}
+.lnk{font-size:14px;color:var(--blue);margin-top:4px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btns a,.btns button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 16px;border-radius:19px;border:0;background:var(--chip);text-decoration:none;font-weight:600;font-size:14px}
+.btns .sub{background:var(--ink);color:var(--panel)}
+.warn{color:var(--red);font-size:13px;margin-top:8px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0 18px;overflow-x:auto;position:sticky;top:-16px;background:var(--bg);z-index:3}
+.tabs button{border:0;background:none;padding:12px 14px 11px;font-weight:600;font-size:15px;color:var(--mute);border-bottom:3px solid transparent;white-space:nowrap;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.tabs .an{margin-left:auto;color:var(--red)}
+.tabs .an[aria-selected=true]{border-bottom-color:var(--red);color:var(--red)}
+@media(max-width:1000px){.chead>img{width:90px;height:90px}.chead h2{font-size:24px}}
+@media(max-width:860px){body{overflow:auto;height:auto}main{display:block}#list{max-height:40vh}#view{padding:14px;overflow:visible}.tabs{top:0}.chead{align-items:flex-start}}
+</style>
+<section id="view"><div class="hint"><b>이름을 누르면 여기서 채널을 봅니다</b>유튜브 채널 화면처럼 홈·동영상·Shorts·라이브·재생목록·게시물·분석 탭으로 볼 수 있어요.<br><br><span class="kbd">↑</span> <span class="kbd">↓</span> 다음 채널 · <span class="kbd">/</span> 검색 · 영상 재생 중 <span class="kbd">←</span> <span class="kbd">→</span> 이전/다음 영상 · <span class="kbd">Esc</span> 닫기</div></section>
+</main>
+
+<style>
+.sec{margin:6px 0 30px}
+.sec h3{font-size:19px;margin:0 0 12px;display:flex;align-items:center;gap:14px}
+.sec h3 button{border:0;background:none;font-weight:600;font-size:14px;color:var(--ink);display:flex;gap:6px;align-items:center;padding:6px 8px;border-radius:8px}
+.sec h3 button:hover{background:var(--chip)}
+.rowx{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,260px);gap:14px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+.rowx>*{scroll-snap-align:start}
+.rowx.sh{grid-auto-columns:minmax(150px,175px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px 14px}
+.grid.sh{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.v{border:0;background:none;padding:0;text-align:left;display:block;color:inherit}
+.th{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--chip)}
+.sh .th,.v.s .th{aspect-ratio:9/16}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th .len{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.8);color:#fff;font-size:12px;padding:1px 5px;border-radius:4px}
+.th .cnt{position:absolute;right:0;top:0;bottom:0;width:38%;background:rgba(0,0,0,.72);color:#fff;font-size:13px;font-weight:600;display:grid;place-items:center;text-align:center;padding:4px}
+.th .tag{position:absolute;left:6px;top:6px;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:2px 7px;border-radius:5px}
+.vt{font-weight:600;font-size:14.5px;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
+.vm{font-size:13px;color:var(--mute);margin-top:3px}
+.feat{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;margin-bottom:30px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.feat .pl{aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+.feat .pl iframe{width:100%;height:100%;border:0;display:block}
+.feat h4{font-size:18px;margin:0 0 6px}
+.feat p{font-size:13.5px;color:var(--mute);white-space:pre-line;max-height:9.5em;overflow:hidden;margin:8px 0 0}
+.chips{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.chips button{border:0;background:var(--chip);border-radius:8px;padding:6px 12px;font-weight:600;font-size:14px;min-height:34px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.post{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;max-width:760px}
+.post .ph{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mute)}
+.post .ph img{width:36px;height:36px;border-radius:50%}
+.post .ph b{color:var(--ink);font-size:14px}
+.post .tx{white-space:pre-line;margin:10px 0;font-size:14.5px;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.post .tx.open{-webkit-line-clamp:unset}
+.post .im{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px}
+.post .im img{width:100%;border-radius:10px;display:block}
+.post .poll div{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-top:6px;font-size:14px}
+.post .pf{font-size:13px;color:var(--mute);margin-top:10px;display:flex;gap:16px}
+.more{display:inline-block;margin-top:18px;color:var(--blue);font-size:14px}
+.load{color:var(--mute);padding:30px 0}
+@media(max-width:1000px){.feat{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<style>
+.an-top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:16px}
+.an-top .note{font-size:13px;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:22px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi span{font-size:13px;color:var(--mute);display:block}
+.kpi b{font-size:26px;line-height:1.2;display:block;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi small{font-size:12.5px;color:var(--mute)}
+.kpi .up{color:#1a9e4a}.kpi .dn{color:var(--red)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+.box h4{margin:0 0 4px;font-size:16px}
+.box .sub{font-size:12.5px;color:var(--mute);margin-bottom:14px}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+.top1 .th{max-width:420px}
+.rank th{font-size:12px;color:var(--mute);font-weight:600;text-align:right;padding:0 6px 6px}
+.rank th:nth-child(2){text-align:left}
+.chead.mini{gap:14px}
+.chead.mini>img{width:64px;height:64px}
+.chead.mini h2{font-size:22px;margin:0 0 4px}
+.chead.mini .btns{margin-top:8px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:210px;padding-top:22px}
+.bars>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.bars i{display:block;width:100%;max-width:70px;background:var(--red);border-radius:6px 6px 0 0;min-height:2px;position:relative}
+.bars i.z{background:var(--chip)}
+.bars i em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-style:normal;font-size:12.5px;font-weight:700;white-space:nowrap;padding-bottom:3px}
+.bars label{font-size:12px;color:var(--mute);text-align:center;white-space:nowrap}
+.bars small{font-size:11.5px;color:var(--mute)}
+.top1{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.top1 .v .vt{font-size:16px}
+.rank{width:100%;border-collapse:collapse;font-size:13.5px}
+.rank td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:middle}
+.rank .r{width:26px;color:var(--mute);text-align:center;font-weight:700}
+.rank .t{max-width:0;width:100%}
+.rank .t button{border:0;background:none;padding:0;text-align:left;font-weight:600;display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank .t div{height:4px;background:var(--red);border-radius:2px;margin-top:5px;opacity:.85}
+.rank .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rank .n small{display:block;color:var(--mute);font-size:12px}
+.kind{font-size:11.5px;font-weight:700;border-radius:5px;padding:1px 6px;background:var(--chip);color:var(--mute);margin-right:6px}
+.nodata{font-size:14px;color:var(--mute);padding:10px 0}
+.cm{list-style:none;margin:0;padding:0}
+.cm li{display:grid;grid-template-columns:24px 78px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+.cm .r{color:var(--mute);font-weight:700;text-align:center;padding-top:2px}
+.cm .c{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;color:var(--red);white-space:nowrap}
+.cm .c small{display:block;font-weight:500;font-size:11.5px;color:var(--mute);white-space:normal;line-height:1.3}
+.cm .tx{font-size:14px;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.cm .tx.open{-webkit-line-clamp:unset}
+.cm .mt{font-size:12.5px;color:var(--mute);margin-top:4px}
+.cm .mt button{border:0;background:none;padding:0;color:var(--blue);font-size:12.5px;text-align:left}
+@media(max-width:1100px){.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<style>
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;z-index:50;align-items:center;justify-content:center;padding:24px}
+#modal.on{display:flex}
+#modal .mb{width:min(1200px,100%);max-height:100%;display:flex;flex-direction:column;gap:12px}
+#modal .mp{aspect-ratio:16/9;width:100%;background:#000;border-radius:12px;overflow:hidden;max-height:78vh;margin:0 auto}
+#modal .mp.s{aspect-ratio:9/16;width:auto;height:78vh}
+#modal iframe{width:100%;height:100%;border:0;display:block}
+#modal .mi{display:flex;gap:10px;align-items:center;color:#fff;flex-wrap:wrap}
+#modal .mi b{font-size:17px;flex:1 1 300px}
+#modal .mi span{font-size:13px;color:#bbb}
+#modal .mi button,#modal .mi a{border:0;background:#2a2a2a;color:#fff;border-radius:18px;min-height:38px;padding:0 14px;font-weight:600;font-size:14px;text-decoration:none;display:inline-flex;align-items:center}
+</style>
+<div id="modal" role="dialog" aria-modal="true"><div class="mb"><div class="mp" id="mp"></div><div class="mi" id="mi"></div></div></div>
+
+<style>
+#keyd{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:60;align-items:center;justify-content:center;padding:20px}
+#keyd.on{display:flex}
+#keyd form{background:var(--panel);color:var(--ink);border-radius:16px;padding:24px;width:min(520px,100%);display:grid;gap:12px}
+#keyd h2{margin:0;font-size:20px}
+#keyd p{margin:0;font-size:14px;color:var(--mute)}
+#keyd input{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
+#keyd .row2{display:flex;gap:8px;justify-content:flex-end}
+#keyd button{height:42px;border-radius:10px;padding:0 16px;font-weight:700;border:0;background:var(--chip)}
+#keyd button[type=submit]{background:var(--red);color:#fff}
+#keyd .err{color:var(--red);font-size:13px;min-height:1em}
+</style>
+<div id="keyd" role="dialog" aria-modal="true"><form id="keyf">
+  <h2>유튜브 API 키 넣기</h2>
+  <p>이 사이트는 유튜브 공식 API로 채널 정보를 가져와요. 구글 클라우드에서 만든 <b>YouTube Data API v3</b> 키를 넣어 주세요. 키는 이 브라우저에만 저장돼요.</p>
+  <input id="keyi" type="password" autocomplete="off" placeholder="AIza로 시작하는 키" aria-label="API 키">
+  <div class="err" id="keye"></div>
+  <div class="row2"><button type="button" id="keyc">닫기</button><button type="submit">저장하고 시작</button></div>
+</form></div>
+<script>window.CHANNELS = [{"g": "m", "name": "양준혁", "h": "@yangjunhyuk10"}, {"g": "m", "name": "KCM", "h": "@KCMChannels"}, {"g": "m", "name": "강민혁", "h": "@KANGMINHYUK91"}, {"g": "m", "name": "강성범", "h": "@kangsungbumTV"}, {"g": "m", "name": "강성훈", "h": "@sunghoon0403"}, {"g": "m", "name": "강재준 이은형", "h": "@KIYU_TV"}, {"g": "m", "name": "강재준", "h": "@runningjaejun"}, {"g": "m", "name": "강형욱", "h": "@Bodeumofficial"}, {"g": "m", "name": "개리", "h": "@KANGGARY88"}, {"g": "m", "name": "고영배", "h": "@GoranSoyoungbae"}, {"g": "m", "name": "곽범", "h": "@Kwakddosi"}, {"g": "m", "name": "곽윤기", "h": "@kwakyoongy"}, {"g": "m", "name": "곽튜브", "h": "@JBKWAK"}, {"g": "m", "name": "권재관", "h": "@Jaekandung2"}, {"g": "m", "name": "권정열", "h": "@요정열_저장소"}, {"g": "m", "name": "권혁수", "h": "@KwonGam"}, {"g": "m", "name": "규현", "h": "@kyuhyuntv"}, {"g": "m", "name": "그리", "h": "@는김동현"}, {"g": "m", "name": "기안84", "h": "@geean84"}, {"g": "m", "name": "길", "h": "@tv2461"}, {"g": "m", "name": "김강우", "h": "@kimkangwoo.official"}, {"g": "m", "name": "김경호", "h": "@shoutkkh"}, {"g": "m", "name": "김국진", "h": "@gookjin_tv"}, {"g": "m", "name": "김대희", "h": "@ggondaehee"}, {"g": "m", "name": "김동하", "h": "@donghahahaha"}, {"g": "m", "name": "김동현", "h": "@stungunTV"}, {"g": "m", "name": "김민교", "h": "@kyoziphap"}, {"g": "m", "name": "김범수", "h": "@officialkimbumsoo"}, {"g": "m", "name": "김병만", "h": "@BM-gongbang"}, {"g": "m", "name": "김병지", "h": "@kkongbyungji"}, {"g": "m", "name": "김병현", "h": "@법규김병현"}, {"g": "m", "name": "김보성", "h": "@heoseok-kimboseong"}, {"g": "m", "name": "김석훈", "h": "@My_TrashMan"}, {"g": "m", "name": "김선호", "h": "@KIMSEONHO_offcl"}, {"g": "m", "name": "김성기 신흥재", "h": "@no1-media"}, {"g": "m", "name": "김승현", "h": "@kshfamily2020"}, {"g": "m", "name": "김영광", "h": "@glory.kim_no1"}, {"g": "m", "name": "김영철", "h": "@toomuch07"}, {"g": "m", "name": "김용만 지석진 김수용", "h": "@조동아리"}, {"g": "m", "name": "김용만", "h": "@yong10000"}, {"g": "m", "name": "김종국", "h": "@GYMJONGKOOK"}, {"g": "m", "name": "김태균", "h": "@WithTK52"}, {"g": "m", "name": "김해준", "h": "@kimhaejun"}, {"g": "m", "name": "김현기", "h": "@떠떠커플DD"}, {"g": "m", "name": "김형인", "h": "@lh9451"}, {"g": "m", "name": "김희철", "h": "@chukachukachu_like"}, {"g": "m", "name": "나몰라패밀리", "h": "@NamollaFamily-Hotshow"}, {"g": "m", "name": "넉살", "h": "@leenucksal"}, {"g": "m", "name": "노홍철", "h": "@luckyhongchul"}, {"g": "m", "name": "대성", "h": "@ZIP_DS"}, {"g": "m", "name": "데프콘", "h": "@데프콘TV"}, {"g": "m", "name": "덱스", "h": "@dex101"}, {"g": "m", "name": "동해", "h": "@DonghaeLEE"}, {"g": "m", "name": "딘딘", "h": "@DINDINisDINDIN"}, {"g": "m", "name": "레이먼킴", "h": "@RaymonKimMeat"}, {"g": "m", "name": "려욱", "h": "@RYEOWOOK"}, {"g": "m", "name": "문상훈", "h": "@bdns"}, {"g": "m", "name": "문희준", "h": "@JAM2HOUSE"}, {"g": "m", "name": "미르", "h": "@Bangga-family"}, {"g": "m", "name": "미키광수", "h": "@Namumiki1984"}, {"g": "m", "name": "박명수", "h": "@halmyungsoo"}, {"g": "m", "name": "박서진", "h": "@parkseojin_official"}, {"g": "m", "name": "박수홍", "h": "@blackcatdahong1027"}, {"g": "m", "name": "박우진", "h": "@pwj.wootube"}, {"g": "m", "name": "박재범", "h": "@JayParkssi"}, {"g": "m", "name": "박종욱", "h": "@pjupjupju"}, {"g": "m", "name": "박주호", "h": "@ParkJooHo_PaChuHo"}, {"g": "m", "name": "박준형 와썹맨", "h": "@WassupMan"}, {"g": "m", "name": "박효준", "h": "@burger_brother"}, {"g": "m", "name": "백봉기", "h": "@bbg8544"}, {"g": "m", "name": "백종원", "h": "@paik_jongwon"}, {"g": "m", "name": "백호", "h": "@thisisbaekho"}, {"g": "m", "name": "변기수", "h": "@BKSGOLFTV"}, {"g": "m", "name": "봉태규", "h": "@watching_taegyu"}, {"g": "m", "name": "브라이언", "h": "@thebrianjoo"}, {"g": "m", "name": "비", "h": "@SeasonBSeason"}, {"g": "m", "name": "산들", "h": "@SandeulLee"}, {"g": "m", "name": "서경석", "h": "@sokyungsuk"}, {"g": "m", "name": "서은광", "h": "@비투비_서은광"}, {"g": "m", "name": "서현제", "h": "@pig_saekki"}, {"g": "m", "name": "석매튜", "h": "@HeyByeThew"}, {"g": "m", "name": "설운도", "h": "@seol_woondo"}, {"g": "m", "name": "성시경", "h": "@sungsikyung"}, {"g": "m", "name": "성훈", "h": "@JustDoItSunghoon"}, {"g": "m", "name": "세븐", "h": "@se7en_golf"}, {"g": "m", "name": "션", "h": "@Togetherwithsean"}, {"g": "m", "name": "손민수", "h": "@enjoycouple"}, {"g": "m", "name": "손민혁", "h": "@하짜네"}, {"g": "m", "name": "손병호", "h": "@jjangsonbyungho"}, {"g": "m", "name": "송형준", "h": "@donggeul_shj"}, {"g": "m", "name": "신동", "h": "@SDDD_official"}, {"g": "m", "name": "신동엽", "h": "@zzanbro"}, {"g": "m", "name": "신수현", "h": "@shinsh_official"}, {"g": "m", "name": "신정환 닭터신", "h": "@doctorshin2026"}, {"g": "m", "name": "신현준", "h": "@shinhyunjoonjeoungjoonho"}, {"g": "m", "name": "심수창", "h": "@ssc0067"}, {"g": "m", "name": "심형래", "h": "@young9TV"}, {"g": "m", "name": "심형탁", "h": "@taksayanoharu"}, {"g": "m", "name": "안윤상", "h": "@더빙신안윤상"}, {"g": "m", "name": "안일권", "h": "@comedianilkwon"}, {"g": "m", "name": "안재현", "h": "@JAEHYEONAHN"}, {"g": "m", "name": "안정환", "h": "@Ahn_19"}, {"g": "m", "name": "양세찬", "h": "@Ssook_Ssook"}, {"g": "m", "name": "양준모", "h": "@Comiccouple"}, {"g": "m", "name": "황제성", "h": "@kingjesung"}, {"g": "m", "name": "여경래", "h": "@yeogane"}, {"g": "m", "name": "오정태", "h": "@TV-qb5ck"}, {"g": "m", "name": "임슬옹", "h": "@ongstyle.official"}, {"g": "m", "name": "원호", "h": "@ohhoho"}, {"g": "m", "name": "유민상", "h": "@newminsang"}, {"g": "m", "name": "유병재", "h": "@KoreanCryingGuy"}, {"g": "m", "name": "유상무 골프", "h": "@usangmootv"}, {"g": "m", "name": "유세윤", "h": "@UVBANG"}, {"g": "m", "name": "유지태", "h": "@yoojitae3083"}, {"g": "m", "name": "윤도현", "h": "@윤도현의기타등등"}, {"g": "m", "name": "윤두준", "h": "@CITYESCAPE"}, {"g": "m", "name": "윤석민", "h": "@사이버윤석민"}, {"g": "m", "name": "윤성빈", "h": "@ironbin."}, {"g": "m", "name": "윤성호", "h": "@djnewjeansnim"}, {"g": "m", "name": "윤승현", "h": "@투마리"}, {"g": "m", "name": "윤택", "h": "@iamyoontaek"}, {"g": "m", "name": "윤형빈", "h": "@윤형빈의원펀맨"}, {"g": "m", "name": "은지원", "h": "@GZONE"}, {"g": "m", "name": "음문석", "h": "@UMbelievable"}, {"g": "m", "name": "이경규", "h": "@갓경규"}, {"g": "m", "name": "이규형", "h": "@290bro"}, {"g": "m", "name": "이대형", "h": "@Supersonic53go"}, {"g": "m", "name": "이대호", "h": "@DAEHO10"}, {"g": "m", "name": "이동국", "h": "@leedonggook_"}, {"g": "m", "name": "이말년", "h": "@ChimChakMan_Official"}, {"g": "m", "name": "이봉원", "h": "@bongfal"}, {"g": "m", "name": "이상준", "h": "@leesangjun_show"}, {"g": "m", "name": "이상준", "h": "@중년이상준"}, {"g": "m", "name": "이상훈", "h": "@LeeSanghoontv"}, {"g": "m", "name": "이수근", "h": "@SugeunLeeChaneel"}, {"g": "m", "name": "이승기", "h": "@leeseunggii"}, {"g": "m", "name": "이승윤", "h": "@나는이승윤이다"}, {"g": "m", "name": "이연복", "h": "@leeyeonbok"}, {"g": "m", "name": "이용대", "h": "@bconnectkorea"}, {"g": "m", "name": "이용주", "h": "@YonjourLeeyongju"}, {"g": "m", "name": "이용진", "h": "@mcyori1"}, {"g": "m", "name": "이원일", "h": "@셰프이원일"}, {"g": "m", "name": "이융성 안시우", "h": "@babo"}, {"g": "m", "name": "이장우", "h": "@zzin_uncle"}, {"g": "m", "name": "이제훈", "h": "@actor.jehoon"}, {"g": "m", "name": "이종혁", "h": "@LEE_JONGHYUK"}, {"g": "m", "name": "이찬원", "h": "@LeeChanWon"}, {"g": "m", "name": "이창섭", "h": "@thischangsub"}, {"g": "m", "name": "이천수", "h": "@leechunsoo10"}, {"g": "m", "name": "이천희", "h": "@chunant"}, {"g": "m", "name": "이태곤", "h": "@kingtaegon"}, {"g": "m", "name": "이특", "h": "@LEETEUK0701"}, {"g": "m", "name": "이형택", "h": "@hyungtaik76"}, {"g": "m", "name": "이홍렬", "h": "@bbangcohome"}, {"g": "m", "name": "임성욱", "h": "@dlatjddnr"}, {"g": "m", "name": "임하룡", "h": "@imharyongshow"}, {"g": "m", "name": "자나언니", "h": "@jana_kim_1965"}, {"g": "m", "name": "장근석", "h": "@IAM_JANGKEUNSUK"}, {"g": "m", "name": "장동민", "h": "@브루스장"}, {"g": "m", "name": "장동민", "h": "@JDMCHILD"}, {"g": "m", "name": "장성규", "h": "@jangsk83"}, {"g": "m", "name": "장수원", "h": "@jangsuwonted"}, {"g": "m", "name": "장우영", "h": "@JangWooyoungE"}, {"g": "m", "name": "장유환 홍예슬 김진곤", "h": "@sssetflix"}, {"g": "m", "name": "장유환", "h": "@dlibfactory"}, {"g": "m", "name": "정근우", "h": "@BaseBall_Life8"}, {"g": "m", "name": "정만호", "h": "@gagmanmansama"}, {"g": "m", "name": "정상훈", "h": "@정상훈비정상훈"}, {"g": "m", "name": "정용국", "h": "@개그맨정용국"}, {"g": "m", "name": "정윤호", "h": "@윤호찌"}, {"g": "m", "name": "정일우", "h": "@11JUNGILWOO"}, {"g": "m", "name": "정재형", "h": "@sigmajjj"}, {"g": "m", "name": "정재형", "h": "@fairyjaehyung"}, {"g": "m", "name": "정종철", "h": "@옥주부-ODJ"}, {"g": "m", "name": "정준하", "h": "@JungJunHahaha"}, {"g": "m", "name": "정찬민", "h": "@mystory_booboo"}, {"g": "m", "name": "정찬성", "h": "@koreanzombie"}, {"g": "m", "name": "정찬우", "h": "@CHANWOOs_LIFE"}, {"g": "m", "name": "정혁", "h": "@zzeonghyuk"}, {"g": "m", "name": "정형돈", "h": "@dony_untitled"}, {"g": "m", "name": "정호근", "h": "@인생신당"}, {"g": "m", "name": "정호영", "h": "@kitchencaden2335"}, {"g": "m", "name": "조상구", "h": "@요즘_뭐해"}, {"g": "m", "name": "조세호", "h": "@mydearsaeho"}, {"g": "m", "name": "조원희", "h": "@wonheehyung"}, {"g": "m", "name": "조정치", "h": "@chojungchi"}, {"g": "m", "name": "조충현", "h": "@조충현-CCH"}, {"g": "m", "name": "조현민", "h": "@johyunmin"}, {"g": "m", "name": "조훈 이선민", "h": "@the_myeonsang"}, {"g": "m", "name": "존박", "h": "@johnorpark"}, {"g": "m", "name": "주우재", "h": "@todaysjoowoojae"}, {"g": "m", "name": "지창욱", "h": "@jichangwook"}, {"g": "m", "name": "진태현", "h": "@Little_TeleV"}, {"g": "m", "name": "채형원", "h": "@lifewithoutaplan"}, {"g": "m", "name": "최군", "h": "@chKoonTV"}, {"g": "m", "name": "최다니엘", "h": "@choitube709"}, {"g": "m", "name": "최민호", "h": "@choiminho1209"}, {"g": "m", "name": "최양락", "h": "@Choi_Yang_rak"}, {"g": "m", "name": "최우선", "h": "@choi_first"}, {"g": "m", "name": "최홍만", "h": "@keyringmanchoi"}, {"g": "m", "name": "추대엽", "h": "@actionchoo"}, {"g": "m", "name": "추성훈", "h": "@Choosunghoon_ajossi"}, {"g": "m", "name": "카더가든", "h": "@carthejungwon"}, {"g": "m", "name": "카이", "h": "@KAIyoutube"}, {"g": "m", "name": "케이윌", "h": "@Kwill_official"}, {"g": "m", "name": "탁재훈", "h": "@nobacktak"}, {"g": "m", "name": "하석진", "h": "@HASEOKJIN"}, {"g": "m", "name": "하승진", "h": "@bigha"}, {"g": "m", "name": "하하", "h": "@하하PD"}, {"g": "m", "name": "허경환", "h": "@허경환_curious"}, {"g": "m", "name": "현주엽", "h": "@현주엽의푸드코트"}, {"g": "m", "name": "홍석천", "h": "@gaypig1111"}, {"g": "m", "name": "홍인규", "h": "@홍인규골프"}, {"g": "m", "name": "황영진", "h": "@황영진TV잭슨황부부"}, {"g": "f", "name": "오연서", "h": "@5yeonseo5sun"}, {"g": "f", "name": "가비 매일사는여자", "h": "@EverydayGabby"}, {"g": "f", "name": "가비", "h": "@GABEEGIRL"}, {"g": "f", "name": "강나라", "h": "@Kang_naraa"}, {"g": "f", "name": "강민경", "h": "@iammingki"}, {"g": "f", "name": "강민아", "h": "@mminahh"}, {"g": "f", "name": "강소라", "h": "@so_lifesora_if6421"}, {"g": "f", "name": "강수정", "h": "@soojung_kang"}, {"g": "f", "name": "강수지", "h": "@KangSusie520"}, {"g": "f", "name": "강유미", "h": "@yumikang1351"}, {"g": "f", "name": "강주은", "h": "@kkangjune"}, {"g": "f", "name": "강지영 아나운서", "h": "@강지영의동그라미"}, {"g": "f", "name": "강혜연", "h": "@hyeyeonkang"}, {"g": "f", "name": "고소영", "h": "@gosoyoung_momo"}, {"g": "f", "name": "고우리", "h": "@고우리Gouri"}, {"g": "f", "name": "고유리", "h": "@yurimental"}, {"g": "f", "name": "고현정", "h": "@atti.present"}, {"g": "f", "name": "공효진", "h": "@SKYKONGKONGKONG"}, {"g": "f", "name": "구혜리", "h": "@guhyeri"}, {"g": "f", "name": "권나라", "h": "@hv_naraო̤̮"}, {"g": "f", "name": "권은비", "h": "@kwoneungbi"}, {"g": "f", "name": "금새록", "h": "@gold.newrok"}, {"g": "f", "name": "기은세", "h": "@kieunse_home"}, {"g": "f", "name": "김가연 임요환", "h": "@게임부부가연요환"}, {"g": "f", "name": "김나영 가수", "h": "@kimnayoung_sloth"}, {"g": "f", "name": "김나영", "h": "@nofilterTV"}, {"g": "f", "name": "김남주", "h": "@kimnamjoo_official"}, {"g": "f", "name": "김다솜", "h": "@다솜룸"}, {"g": "f", "name": "김민경", "h": "@minkyoung-janggun"}, {"g": "f", "name": "김사랑", "h": "@kimsarang_love"}, {"g": "f", "name": "김사은", "h": "@ShanTokki"}, {"g": "f", "name": "김새롬", "h": "@Just_Saerom"}, {"g": "f", "name": "김설현", "h": "@kimseolhyun_official"}, {"g": "f", "name": "김성은", "h": "@Happy_KIMSUNGEUN"}, {"g": "f", "name": "김소리", "h": "@lovesori_zip"}, {"g": "f", "name": "김소영 아나운서", "h": "@thingtv"}, {"g": "f", "name": "김소유", "h": "@kimsoyoutube"}, {"g": "f", "name": "김솔비", "h": "@golfnarasolbi"}, {"g": "f", "name": "김숙", "h": "@kimsookTV"}, {"g": "f", "name": "김승혜", "h": "@kimseunghye87"}, {"g": "f", "name": "김아랑", "h": "@alangkim"}, {"g": "f", "name": "김아영", "h": "@aoung__"}, {"g": "f", "name": "김연경", "h": "@kimyk10"}, {"g": "f", "name": "김영란 이경진 안소영", "h": "@Real-Actress"}, {"g": "f", "name": "김영옥", "h": "@배우김영옥"}, {"g": "f", "name": "김윤지", "h": "@_yunjeekim_"}, {"g": "f", "name": "김정난", "h": "@정난이를부탁해"}, {"g": "f", "name": "김지영 이수빈", "h": "@땅콩찐콩"}, {"g": "f", "name": "김채연", "h": "@13년차신인김채연"}, {"g": "f", "name": "김현숙", "h": "@김현숙의묵고살자"}, {"g": "f", "name": "김현정 가수", "h": "@kimhyunjung"}, {"g": "f", "name": "김혜선", "h": "@jumpingmachine_kimhyeseon"}, {"g": "f", "name": "김혜은", "h": "@그냥해은-c1x"}, {"g": "f", "name": "나보람", "h": "@Boram_ing"}, {"g": "f", "name": "나연", "h": "@IM_NAYEON_0922"}, {"g": "f", "name": "남규리", "h": "@Gyulmung"}, {"g": "f", "name": "남보라", "h": "@namboradori"}, {"g": "f", "name": "레이나", "h": "@ImRaina"}, {"g": "f", "name": "레이디제인", "h": "@lady_jane"}, {"g": "f", "name": "루나", "h": "@lunasalphabet1615"}, {"g": "f", "name": "류원정", "h": "@RyuWon-jeong.HealingTrot"}, {"g": "f", "name": "류이서", "h": "@Myloveryuyiseo"}, {"g": "f", "name": "류혜영", "h": "@rhywith"}, {"g": "f", "name": "린", "h": "@lovelyntv"}, {"g": "f", "name": "문별", "h": "@moonbyul2da"}, {"g": "f", "name": "문지애", "h": "@TV-xk2xu"}, {"g": "f", "name": "문채원", "h": "@Moonchaewon3"}, {"g": "f", "name": "미연", "h": "@m1yeon_zip"}, {"g": "f", "name": "민영", "h": "@nyong2ya"}, {"g": "f", "name": "민지영", "h": "@mjytv"}, {"g": "f", "name": "박규리", "h": "@Kyurisme"}, {"g": "f", "name": "박미선 미선임파서블", "h": "@misunimpossible"}, {"g": "f", "name": "박미선", "h": "@Iam_misun_park"}, {"g": "f", "name": "박민영", "h": "@justparkminyoung1847"}, {"g": "f", "name": "박세리 속사정", "h": "@박세리의속사정"}, {"g": "f", "name": "박세리", "h": "@SERl_PAK"}, {"g": "f", "name": "박세미", "h": "@hi_ssemi"}, {"g": "f", "name": "박소라 황정혜", "h": "@shecatch"}, {"g": "f", "name": "박원숙", "h": "@박원숙채널"}, {"g": "f", "name": "박은영 셰프", "h": "@bobeunyoung"}, {"g": "f", "name": "박은지", "h": "@LA맑은지"}, {"g": "f", "name": "박정수", "h": "@웬정막"}, {"g": "f", "name": "박정현", "h": "@lenaparklive"}, {"g": "f", "name": "박준금", "h": "@MagazineJUNGUM"}, {"g": "f", "name": "박준면", "h": "@junmuynpark_official"}, {"g": "f", "name": "박혜경", "h": "@Heykyoung"}, {"g": "f", "name": "배종옥 윤현숙 변정수", "h": "@nyeo-nyeo-nyeo"}, {"g": "f", "name": "백지영", "h": "@RealBaekZYoung"}, {"g": "f", "name": "백진희", "h": "@jinyisback"}, {"g": "f", "name": "변정수", "h": "@kkotgeondal"}, {"g": "f", "name": "별", "h": "@별이빛나는튜브"}, {"g": "f", "name": "보라", "h": "보라를 보라"}, {"g": "f", "name": "보아", "h": "@BoA"}, {"g": "f", "name": "사미자", "h": "@사미자40"}, {"g": "f", "name": "사유리", "h": "@사유리임미다"}, {"g": "f", "name": "서동주", "h": "@서동주의또도동"}, {"g": "f", "name": "서인영", "h": "@newcinderella_elly"}, {"g": "f", "name": "선우용여", "h": "@순풍선우용여"}, {"g": "f", "name": "세리", "h": "@serriday"}, {"g": "f", "name": "소원", "h": "@3beautysowon"}, {"g": "f", "name": "소유", "h": "@soyougi"}, {"g": "f", "name": "손미나", "h": "@holamina_1202"}, {"g": "f", "name": "손연재", "h": "@yeonjae_son"}, {"g": "f", "name": "손태영", "h": "@mrs_newjersey"}, {"g": "f", "name": "솔라", "h": "@solarsido"}, {"g": "f", "name": "솔비", "h": "@솔비이즈백"}, {"g": "f", "name": "송가인", "h": "@SONGGAIN_OFFICIAL"}, {"g": "f", "name": "송경아", "h": "@songkyung-showroom5416"}, {"g": "f", "name": "송지효", "h": "@JIHYO_SSONG"}, {"g": "f", "name": "수영", "h": "@thesootory"}, {"g": "f", "name": "슈", "h": "@humanthatshoo"}, {"g": "f", "name": "슬기", "h": "@hi_sseulgi_"}, {"g": "f", "name": "신기루", "h": "@whateverplay"}, {"g": "f", "name": "신봉선", "h": "@bongsunny"}, {"g": "f", "name": "신애라", "h": "@Shinaelife"}, {"g": "f", "name": "신재은", "h": "@zennyrt"}, {"g": "f", "name": "아린", "h": "@todayarin"}, {"g": "f", "name": "아이비", "h": "@greenteepark"}, {"g": "f", "name": "안문숙", "h": "@munsikia-tv"}, {"g": "f", "name": "안선영", "h": "@AhnSunyoung"}, {"g": "f", "name": "안소희", "h": "@Ansohee."}, {"g": "f", "name": "안지영", "h": "@hi_jiyeong"}, {"g": "f", "name": "양희경", "h": "@ddanjipbab"}, {"g": "f", "name": "엄정화", "h": "@Umaizing"}, {"g": "f", "name": "엄지", "h": "@umazingday"}, {"g": "f", "name": "엄지원", "h": "@Umjiwon"}, {"g": "f", "name": "엄지윤", "h": "@umjirella"}, {"g": "f", "name": "에일리 결혼일기", "h": "@Ailee-sihun"}, {"g": "f", "name": "연예림", "h": "@yehhhhh_rim"}, {"g": "f", "name": "예리", "h": "@yerimiese"}, {"g": "f", "name": "오미연", "h": "@오미연의야매주부"}, {"g": "f", "name": "오윤아", "h": "@ohyoonatv"}, {"g": "f", "name": "오하영", "h": "@Ohhabbang"}, {"g": "f", "name": "왁스", "h": "@왁스-조혜리"}, {"g": "f", "name": "웨이", "h": "@WayLand"}, {"g": "f", "name": "유나", "h": "@unafilm"}, {"g": "f", "name": "유라", "h": "@yurayurahae"}, {"g": "f", "name": "유리", "h": "@yurihantv"}, {"g": "f", "name": "유인나", "h": "@유인라디오"}, {"g": "f", "name": "유정", "h": "@Youlalla"}, {"g": "f", "name": "유주 공식", "h": "@YUJU_atarea"}, {"g": "f", "name": "유주", "h": "@its_yuju"}, {"g": "f", "name": "윤보미", "h": "@bbombbombbom"}, {"g": "f", "name": "윤승아", "h": "@doflwl"}, {"g": "f", "name": "이경실 조혜련", "h": "@Rollingthunder_2025"}, {"g": "f", "name": "이경실", "h": "@YONGSANSOOAHMOM"}, {"g": "f", "name": "이국주", "h": "@kookjoo86"}, {"g": "f", "name": "이금희", "h": "@mygummy_2020"}, {"g": "f", "name": "이미숙", "h": "@misookC"}, {"g": "f", "name": "이민정", "h": "@Rheeminjung_MJ"}, {"g": "f", "name": "이보람", "h": "@BoramSEEYA"}, {"g": "f", "name": "이성미 못간다", "h": "@이성미의못간다1"}, {"g": "f", "name": "이성미", "h": "@이성미의나는꼰대다"}, {"g": "f", "name": "이세영", "h": "@YPTV"}, {"g": "f", "name": "이소라 가수", "h": "@esora.official"}, {"g": "f", "name": "이수지", "h": "@핫이슈지"}, {"g": "f", "name": "이수현", "h": "@Leesuhyun"}, {"g": "f", "name": "이시아", "h": "@xiae3067"}, {"g": "f", "name": "이시영", "h": "@leesiyoungtv"}, {"g": "f", "name": "이엘", "h": "@2Leverywhere"}, {"g": "f", "name": "이영자", "h": "@leeyoungjatv"}, {"g": "f", "name": "이영현", "h": "@LEEYOUNGHYUN.official"}, {"g": "f", "name": "이유비", "h": "@DDOYUBI"}, {"g": "f", "name": "이은지", "h": "@eunjirang92"}, {"g": "f", "name": "이지현 쥬얼리", "h": "@현생모드퀸지현"}, {"g": "f", "name": "이지혜", "h": "@GwanjongUn-ni"}, {"g": "f", "name": "이청아", "h": "@LeeCA"}, {"g": "f", "name": "이태란", "h": "@taeran"}, {"g": "f", "name": "이하늬", "h": "@haneelee"}, {"g": "f", "name": "이해리", "h": "@2haerihaeri"}, {"g": "f", "name": "이현이", "h": "@leehyunyi"}, {"g": "f", "name": "이혜성", "h": "@1percentBookClub"}, {"g": "f", "name": "이혜영", "h": "@Cantstop_Haeyoung"}, {"g": "f", "name": "이혜정 요리연구가", "h": "@BIGMAMALeeHyeJung"}, {"g": "f", "name": "이희경", "h": "@dietfood"}, {"g": "f", "name": "임수향", "h": "@SOOHYANGMOOTURTLE"}, {"g": "f", "name": "임현주", "h": "@imhyeonjoo"}, {"g": "f", "name": "장슬기", "h": "@ranggootv"}, {"g": "f", "name": "장영란", "h": "@Aclassrani"}, {"g": "f", "name": "장윤정", "h": "@장공장장윤정"}, {"g": "f", "name": "장윤주", "h": "@yoonjour80"}, {"g": "f", "name": "전소미", "h": "@imos_jeonsomi"}, {"g": "f", "name": "전소민", "h": "@somin_jeon0822"}, {"g": "f", "name": "전혜빈", "h": "@jeonheaven_ep"}, {"g": "f", "name": "전효성", "h": "@iam_JHS"}, {"g": "f", "name": "정가은", "h": "@롤코언니가은이"}, {"g": "f", "name": "정경미 오나미 조승희 김경아", "h": "@Gagwomans"}, {"g": "f", "name": "정경미", "h": "@jungkyoungmi_forever"}, {"g": "f", "name": "정샘물", "h": "@jungsaemmool"}, {"g": "f", "name": "정선희", "h": "@집나간정선희"}, {"g": "f", "name": "정시아", "h": "@jung-sia"}, {"g": "f", "name": "정예인", "h": "@happpy_yein"}, {"g": "f", "name": "정이랑", "h": "@with2rang"}, {"g": "f", "name": "정주리", "h": "@jury_jung"}, {"g": "f", "name": "정지선", "h": "@knifejisun"}, {"g": "f", "name": "제시카", "h": "@JESSICALAND"}, {"g": "f", "name": "조수빈", "h": "@josubinTV"}, {"g": "f", "name": "조이서", "h": "@joyseoworld"}, {"g": "f", "name": "조현영", "h": "@Justhyunyoung"}, {"g": "f", "name": "조혜련", "h": "@CrazyTaeboGirl"}, {"g": "f", "name": "지숙", "h": "@jisook718"}, {"g": "f", "name": "지연", "h": "@jiyeon.channel"}, {"g": "f", "name": "진지희", "h": "@2xj_hee"}, {"g": "f", "name": "차예련", "h": "@chajanggeum"}, {"g": "f", "name": "채정안", "h": "@채정안TV"}, {"g": "f", "name": "초아", "h": "@CHOACHOA"}, {"g": "f", "name": "최강희", "h": "@gangjjang337"}, {"g": "f", "name": "최나연", "h": "@nayeonisback"}, {"g": "f", "name": "최은경", "h": "@eunkyong_choi"}, {"g": "f", "name": "최정윤", "h": "@mamdaero_jychoi"}, {"g": "f", "name": "최화정", "h": "@hellochoihwajung"}, {"g": "f", "name": "최희", "h": "@choiheelog"}, {"g": "f", "name": "츄", "h": "@ChuuCanDoIt"}, {"g": "f", "name": "하주연", "h": "@juyunhaaaa"}, {"g": "f", "name": "하지원", "h": "@26학번지원이요"}, {"g": "f", "name": "하희라", "h": "@haheeralove"}, {"g": "f", "name": "한가인", "h": "@hangainisfree"}, {"g": "f", "name": "한고은", "h": "@goeununnie"}, {"g": "f", "name": "한승연", "h": "@code3520"}, {"g": "f", "name": "한유미 한송이", "h": "@han_sisters"}, {"g": "f", "name": "한윤서", "h": "@nobrainreal"}, {"g": "f", "name": "한으뜸 장다운", "h": "@hhnm"}, {"g": "f", "name": "한지혜", "h": "@오늘의지혜HanJiHye"}, {"g": "f", "name": "한채아", "h": "@한채아-c2s"}, {"g": "f", "name": "한혜연", "h": "@SSSTV_HHY"}, {"g": "f", "name": "한혜진 모델", "h": "@model_hanhyejin"}, {"g": "f", "name": "한혜진 배우", "h": "@hanhyejin.official"}, {"g": "f", "name": "함은정", "h": "@eunjungH"}, {"g": "f", "name": "허송연 허영지", "h": "@hursisters"}, {"g": "f", "name": "현영 초이스", "h": "@sistersdream06"}, {"g": "f", "name": "현영", "h": "@HYUNYOUNG_"}, {"g": "f", "name": "혜리", "h": "@IamLeeHyeri"}, {"g": "f", "name": "혜린", "h": "@EXIDHyelin"}, {"g": "f", "name": "혜은이", "h": "@HyeEunYee"}, {"g": "f", "name": "홍지민", "h": "@rightnowhognjimin"}, {"g": "f", "name": "홍진경", "h": "@zzin_genius"}, {"g": "f", "name": "홍현희", "h": "@hongssontv"}, {"g": "f", "name": "황신영", "h": "@ENaSchool"}, {"g": "f", "name": "황신혜", "h": "@cinestyle1854"}, {"g": "f", "name": "황연주 박경상", "h": "@배농부부"}, {"g": "f", "name": "황정음", "h": "@jung_eum"}, {"g": "f", "name": "황지현", "h": "@hwangzee"}, {"g": "f", "name": "효민", "h": "@HYOMINKOO"}, {"g": "f", "name": "효연", "h": "@Hyo_LevelUp"}, {"g": "f", "name": "효정", "h": "@JJung2eonni"}, {"g": "f", "name": "휘인", "h": "@wheeinthe_blank"}, {"g": "m", "name": "강남", "h": "@sanghwahusband"}, {"g": "m", "name": "김구라", "h": "@gimgulauippeokkugigolpeuTV"}, {"g": "m", "name": "김민기", "h": "@GgongnyangBbyu"}, {"g": "m", "name": "김재중", "h": "@STSEVEN_official"}, {"g": "m", "name": "김지석", "h": "@Jewel_Inside_Me"}, {"g": "m", "name": "김학래", "h": "@uzzatv"}, {"g": "m", "name": "김희재", "h": "@heejae935"}, {"g": "m", "name": "박서준", "h": "@parkseojun_recordparks"}, {"g": "m", "name": "송윤형", "h": "@SONGCHELIN_GUIDE"}, {"g": "m", "name": "스윙스", "h": "@에겐남스윙스"}, {"g": "m", "name": "예성", "h": "@yessay_"}, {"g": "m", "name": "유연석", "h": "@yoo_yeonseok"}, {"g": "m", "name": "은혁", "h": "@eunhyuk"}, {"g": "m", "name": "이승훈", "h": "@Thathoon"}, {"g": "m", "name": "이시언", "h": "@sieonschool"}, {"g": "m", "name": "이진성", "h": "@realjinsung"}, {"g": "m", "name": "이홍기", "h": "@LeeHongGi_official"}, {"g": "m", "name": "인교진", "h": "@INSOCOUPLE"}, {"g": "m", "name": "장민호", "h": "@janghadajangmino"}, {"g": "m", "name": "정용화", "h": "@jyh_LPRoom"}, {"g": "m", "name": "조권", "h": "@JoKwonsKeepGoing"}, {"g": "m", "name": "지석진", "h": "@JeeseokjinWorld"}, {"g": "m", "name": "찬열", "h": "@CHchanyeol"}, {"g": "m", "name": "최시원", "h": "@siwonchoi"}, {"g": "m", "name": "한상진", "h": "@한상진의원포"}, {"g": "m", "name": "한해", "h": "@JUNGHANHAE"}, {"g": "m", "name": "허각", "h": "@singer.huhgak"}];</script>
+<script>
+{
+/* =============== 기본 도구 =============== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => {
+  if (n == null || isNaN(n)) return '-';
+  if (n >= 1e8) return (Math.round(n / 1e7) / 10) + '억';
+  if (n >= 1e4) { const v = n / 1e4; return (v >= 100 ? Math.round(v).toLocaleString() : Math.round(v * 10) / 10) + '만'; }
+  return Math.round(n).toLocaleString();
+};
+const pct = (a, b) => (a == null || !b) ? '-' : (a / b * 100 >= 10 ? Math.round(a / b * 100) : Math.round(a / b * 1000) / 10) + '%';
+const store = {get(k, d){try{const v = localStorage.getItem('ytc_' + k); return v == null ? d : JSON.parse(v);}catch(e){return d;}},
+               set(k, v){try{localStorage.setItem('ytc_' + k, JSON.stringify(v));}catch(e){}}};
+const IMG = 'onerror="this.style.visibility=\'hidden\'" loading="lazy"';
+const thumb = id => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg`;
+const sthumb = id => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/oar2.jpg`;
+const VERIFIED = '<svg viewBox="0 0 24 24" aria-label="인증됨"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".55"/><path d="M7.5 12.3l3 3 6-6.3" stroke="var(--bg)" stroke-width="2.2" fill="none"/></svg>';
+const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+const KIND = {long: '롱폼', short: '쇼츠', live: '라이브'};
+const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const md = d => `${d.getMonth() + 1}/${d.getDate()}`;
+const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const median = a => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+const mmss = s => s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const isoSec = s => { const m = /P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(s || ''); return m ? (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0) : 0; };
+const ago = d => {
+  const s = (Date.now() - d) / 1000;
+  if (s < 3600) return `${Math.max(1, Math.floor(s / 60))}분 전`;
+  if (s < 86400) return `${Math.floor(s / 3600)}시간 전`;
+  if (s < 7 * 86400) return `${Math.floor(s / 86400)}일 전`;
+  if (s < 30 * 86400) return `${Math.floor(s / 604800)}주 전`;
+  if (s < 365 * 86400) return `${Math.floor(s / 2592000)}개월 전`;
+  return `${Math.floor(s / 31536000)}년 전`;
+};
+const daysAgo = d => (Date.now() - d) / 864e5;
+
+/* =============== 유튜브 공식 API =============== */
+const API = 'https://www.googleapis.com/youtube/v3/';
+let KEY = store.get('key', '');
+const quotaDay = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Los_Angeles'}).format(new Date());
+function addUnits(n) {
+  const u = store.get('units', {});
+  const k = quotaDay();
+  const next = {[k]: (u[k] || 0) + n};
+  store.set('units', next);
+  showUnits();
+}
+const unitsToday = () => store.get('units', {})[quotaDay()] || 0;
+function showUnits() { const el = $('#units'); if (el) el.textContent = `API 오늘 ${unitsToday().toLocaleString()} / 10,000`; }
+
+class ApiError extends Error {}
+const REASON = {
+  quotaExceeded: '오늘 유튜브 API 사용량(하루 10,000)을 다 썼어요. 한국 시간 오후 5시에 다시 채워져요.',
+  keyInvalid: 'API 키가 맞지 않아요. 오른쪽 위 [설정]에서 다시 넣어 주세요.',
+  accessNotConfigured: '구글 클라우드에서 YouTube Data API v3를 [사용]으로 켜 주세요.',
+  ipRefererBlocked: 'API 키의 웹사이트 제한에 이 사이트 주소가 없어요. 키 제한에 이 주소를 넣어 주세요.',
+  forbidden: '유튜브가 이 정보를 막아 두었어요.',
+  commentsDisabled: '댓글이 꺼져 있는 영상이에요.',
+  playlistNotFound: '목록이 없어요.',
+};
+async function yt(path, params, cost = 1) {
+  if (!KEY) { openKey(); throw new ApiError('API 키를 먼저 넣어 주세요.'); }
+  const q = new URLSearchParams(Object.assign({key: KEY}, params));
+  let r, d;
+  for (let k = 0; k < 2; k++) {
+    try { r = await fetch(API + path + '?' + q); d = await r.json(); break; }
+    catch (e) { if (k) throw new ApiError('인터넷 연결을 확인해 주세요.'); await new Promise(z => setTimeout(z, 800)); }
+  }
+  addUnits(cost);
+  if (d.error) {
+    const why = d.error.errors?.[0]?.reason || d.error.status || '';
+    let msg = REASON[why];
+    if (!msg && /referer|referrer/i.test(d.error.message || '')) msg = REASON.ipRefererBlocked;
+    if (!msg && /API key not valid/i.test(d.error.message || '')) msg = REASON.keyInvalid;
+    const e = new ApiError(msg || `유튜브 API 오류 (${why || r.status})`);
+    e.reason = why;
+    throw e;
+  }
+  return d;
+}
+async function pool(items, n, fn) {
+  const out = new Array(items.length);
+  let i = 0;
+  await Promise.all(Array.from({length: Math.min(n, items.length)}, async () => {
+    while (i < items.length) { const k = i++; try { out[k] = await fn(items[k], k); } catch (e) { out[k] = e; } }
+  }));
+  return out;
+}
+
+/* =============== 채널 목록 =============== */
+const CHANNELS = window.CHANNELS;
+const S = {g: store.get('g', 'm'), sort: store.get('sort', 'subs'), q: '', sel: null, auto: store.get('auto', true),
+           tab: store.get('tab', 'home'), vsort: 'new', per: store.get('per', 7), kind: 'all', all: [], rows: [],
+           cache: {}, cm: {}, mi: -1, busy: false};
+$('#auto').checked = S.auto;
+const IDS = Object.assign({}, window.CHANNEL_IDS || {}, store.get('ids', {}));
+let DATA = store.get('data', {at: 0, ch: {}});
+
+function build() {
+  S.all = CHANNELS.map(c => {
+    const id = IDS[c.h];
+    const d = (id && DATA.ch[id]) || {};
+    return Object.assign({g: c.g, name: c.name, h: c.h, id}, d);
+  });
+}
+const cur = () => S.all.find(x => x.h === S.sel);
+
+async function resolveIds(progress) {
+  const need = CHANNELS.filter(c => !IDS[c.h]);
+  let done = 0;
+  await pool(need, 6, async c => {
+    try {
+      if (c.h.startsWith('@')) {
+        const d = await yt('channels', {part: 'id', forHandle: c.h});
+        if (d.items?.[0]) IDS[c.h] = d.items[0].id;
+      } else {
+        const d = await yt('search', {part: 'snippet', type: 'channel', maxResults: 1, q: c.h}, 100);
+        if (d.items?.[0]) IDS[c.h] = d.items[0].snippet.channelId;
+      }
+    } catch (e) { if (e.reason === 'quotaExceeded' || e.reason === 'keyInvalid') throw e; }
+    progress(++done, need.length);
+  });
+  store.set('ids', IDS);
+}
+
+async function refreshAll() {
+  if (S.busy) return;
+  S.busy = true;
+  const btn = $('#ref');
+  btn.disabled = true;
+  const prog = (t, a, b) => { btn.textContent = t; $('#st').textContent = b ? `${a} / ${b}` : ''; $('#bar').style.width = (b ? a / b * 100 : 0) + '%'; };
+  try {
+    prog('채널 찾는 중…', 0, 0);
+    await resolveIds((a, b) => prog('채널 찾는 중…', a, b));
+    const ids = [...new Set(Object.values(IDS))];
+    const ch = {};
+    for (let i = 0; i < ids.length; i += 50) {
+      prog('채널 정보…', i, ids.length);
+      const d = await yt('channels', {part: 'snippet,statistics,brandingSettings', id: ids.slice(i, i + 50).join(','), maxResults: 50});
+      for (const it of d.items || []) {
+        const sn = it.snippet || {}, st = it.statistics || {}, br = it.brandingSettings || {};
+        ch[it.id] = {title: sn.title, desc: sn.description || '', custom: sn.customUrl || '',
+          avatar: (sn.thumbnails?.high || sn.thumbnails?.medium || sn.thumbnails?.default || {}).url || '',
+          banner: br.image?.bannerExternalUrl ? br.image.bannerExternalUrl + '=w2120-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj' : '',
+          subs: st.hiddenSubscriberCount ? null : +st.subscriberCount, vcount: +st.videoCount, views: +st.viewCount};
+      }
+    }
+    /* 최근 한 달 롱폼 중 최고 조회수 */
+    let done = 0;
+    const recent = {};
+    await pool(ids, 6, async id => {
+      let d;
+      try { d = await yt('playlistItems', {part: 'contentDetails', playlistId: 'UULF' + id.slice(2), maxResults: 15}); }
+      catch (e) { if (e.reason === 'quotaExceeded' || e.reason === 'keyInvalid') throw e; try { d = await yt('playlistItems', {part: 'contentDetails', playlistId: 'UU' + id.slice(2), maxResults: 15}); } catch (e2) { d = {items: []}; } }
+      const items = (d.items || []).map(x => ({id: x.contentDetails.videoId, pub: x.contentDetails.videoPublishedAt}));
+      if (ch[id]) { ch[id].last = items[0]?.pub || ''; }
+      recent[id] = items.filter(x => x.pub && daysAgo(new Date(x.pub)) <= 30);
+      prog('최근 영상…', ++done, ids.length);
+    });
+    const vids = Object.entries(recent).flatMap(([cid, list]) => list.map(v => ({cid, id: v.id})));
+    const views = {};
+    for (let i = 0; i < vids.length; i += 50) {
+      prog('조회수…', i, vids.length);
+      const d = await yt('videos', {part: 'statistics', id: vids.slice(i, i + 50).map(v => v.id).join(','), maxResults: 50});
+      for (const it of d.items || []) views[it.id] = +it.statistics.viewCount;
+    }
+    for (const [cid, list] of Object.entries(recent)) {
+      if (!ch[cid]) continue;
+      let best = null;
+      for (const v of list) if (views[v.id] != null && (!best || views[v.id] > best.v)) best = {id: v.id, v: views[v.id]};
+      ch[cid].best = best;
+      ch[cid].recentN = list.length;
+    }
+    DATA = {at: Date.now(), ch};
+    store.set('data', DATA);
+    recordHistory(ch);
+  } catch (e) {
+    alertBar(e.message);
+  } finally {
+    S.busy = false;
+    btn.disabled = false; btn.textContent = '새로고침'; $('#bar').style.width = '0';
+    build(); renderList(); status();
+  }
+}
+function alertBar(msg) { $('#st').textContent = msg; $('#st').style.color = 'var(--red)'; setTimeout(() => { $('#st').style.color = ''; }, 8000); }
+function status() {
+  const t = DATA.at ? new Date(DATA.at) : null;
+  $('#st').textContent = t ? `업데이트 ${t.getMonth() + 1}/${t.getDate()} ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}` : '';
+}
+
+/* 매일 기록 (이 브라우저에 저장) */
+function recordHistory(ch) {
+  const H = store.get('hist', {}), today = dayKey(new Date());
+  for (const [id, c] of Object.entries(ch)) {
+    const days = H[id] ||= {};
+    const day = days[today] ||= {s: null, v: {}};
+    if (c.subs != null) day.s = c.subs;
+    for (const k of Object.keys(days).sort().slice(0, -60)) delete days[k];
+  }
+  store.set('hist', H);
+}
+function recordVideos(id, items) {
+  const H = store.get('hist', {}), today = dayKey(new Date());
+  const day = ((H[id] ||= {})[today] ||= {s: null, v: {}});
+  for (const v of items) if (v.v != null) day.v[v.id] = v.v;
+  store.set('hist', H);
+}
+
+/* =============== 목록 화면 =============== */
+function visible() {
+  const q = S.q.trim().toLowerCase();
+  let r = S.all.filter(c => c.g === S.g && (!q || (c.name + ' ' + (c.title || '') + ' ' + c.h).toLowerCase().includes(q)));
+  const nameCmp = (a, b) => a.name.localeCompare(b.name, 'ko');
+  if (S.sort === 'name') r.sort(nameCmp);
+  else if (S.sort === 'subs') r.sort((a, b) => (b.subs ?? -1) - (a.subs ?? -1) || nameCmp(a, b));
+  else r.sort((a, b) => (b.best?.v ?? -1) - (a.best?.v ?? -1) || (b.subs ?? -1) - (a.subs ?? -1));
+  return r;
+}
+function renderList() {
+  for (const b of document.querySelectorAll('#gseg button')) b.setAttribute('aria-pressed', b.dataset.g === S.g);
+  for (const b of document.querySelectorAll('#sseg button')) b.setAttribute('aria-pressed', b.dataset.s === S.sort);
+  $('#cm').textContent = S.all.filter(c => c.g === 'm').length;
+  $('#cf').textContent = S.all.filter(c => c.g === 'f').length;
+  S.rows = visible();
+  const hot = S.sort === 'hot';
+  $('#list').innerHTML = S.rows.length ? S.rows.map((c, i) => `
+    <button class="row${c.h === S.sel ? ' on' : ''}" data-h="${esc(c.h)}" role="listitem">
+      <span class="rk">${i + 1}</span>
+      ${c.avatar ? `<img class="av" ${IMG} src="${esc(c.avatar)}" alt="">` : '<span class="av"></span>'}
+      <span><div class="nm">${esc(c.name)}</div><div class="ct">${esc(c.title || (DATA.at ? (c.id ? c.h : '채널을 찾지 못함') : c.h))}</div></span>
+      <span class="num">${hot
+        ? `<b class="k">${c.best ? fmt(c.best.v) + '회' : '-'}</b><span>구독 ${fmt(c.subs)}</span>`
+        : `<b${S.sort === 'subs' ? ' class="k"' : ''}>${fmt(c.subs)}</b><span>한 달 최고 ${c.best ? fmt(c.best.v) : '-'}</span>`}</span>
+    </button>`).join('') : '<div class="empty">맞는 채널이 없어요.</div>';
+}
+
+/* =============== 채널 화면 =============== */
+const TABS = [['home', '홈'], ['videos', '동영상'], ['shorts', 'Shorts'], ['live', '라이브'], ['playlists', '재생목록'], ['posts', '게시물'], ['analysis', '분석']];
+const ytUrl = c => c.custom ? `https://www.youtube.com/${c.custom.startsWith('@') ? c.custom : '@' + c.custom}` : (c.id ? `https://www.youtube.com/channel/${c.id}` : `https://www.youtube.com/${c.h}`);
+function headHTML(c) {
+  const full = S.tab === 'home', yt0 = ytUrl(c);
+  return `
+    ${full && c.banner ? `<div class="banner" style="background-image:url('${esc(c.banner)}')"></div>` : ''}
+    <div class="chead${full ? '' : ' mini'}">
+      ${c.avatar ? `<img src="${esc(c.avatar)}" alt="" ${IMG}>` : '<img alt="">'}
+      <div>
+        <div class="who">${esc(c.name)}</div>
+        <h2>${esc(c.title || c.name)}</h2>
+        <div class="meta"><b>${esc(c.custom || c.h)}</b>${c.subs != null ? ` · 구독자 ${fmt(c.subs)}명` : ''}${c.vcount ? ` · 동영상 ${c.vcount.toLocaleString()}개` : ''}</div>
+        ${full && c.desc ? `<div class="desc" id="desc" title="눌러서 펼치기">${esc(c.desc)}</div>` : ''}
+        <div class="btns">
+          <a class="sub" href="${esc(yt0)}?sub_confirmation=1" target="_blank" rel="noopener">구독</a>
+          <button data-go="posts">커뮤니티</button>
+          <a href="${esc(yt0)}" target="_blank" rel="noopener">유튜브에서 열기 ↗</a>
+          <button id="one">이 채널 새로고침</button>
+        </div>
+        ${!c.id ? `<div class="warn">${DATA.at ? '이 채널을 유튜브에서 찾지 못했어요.' : '[새로고침]을 누르면 채널 정보를 불러와요.'}</div>` : ''}
+      </div>
+    </div>`;
+}
+const tabsHTML = () => `<nav class="tabs" role="tablist">${TABS.map(([k, t]) =>
+  `<button role="tab" data-tab="${k}" class="${k === 'analysis' ? 'an' : ''}" aria-selected="${S.tab === k}">${t}</button>`).join('')}</nav>`;
+
+function open(h) {
+  const c = S.all.find(x => x.h === h);
+  if (!c) return;
+  S.sel = h;
+  closeModal();
+  for (const r of document.querySelectorAll('.row')) r.classList.toggle('on', r.dataset.h === h);
+  $('#view').innerHTML = `<div id="head">${headHTML(c)}</div>${tabsHTML()}<div id="tb"></div>`;
+  $('#view').scrollTop = 0;
+  showTab();
+}
+
+/* 카드 */
+const vline = v => [v.v != null ? `조회수 ${fmt(v.v)}회` : '', v.date ? ago(v.date) : ''].filter(Boolean).join(' · ');
+const vcard = (v, i, extra = '') => `
+  <button class="v" data-i="${i}">
+    <div class="th"><img ${IMG} src="${thumb(v.id)}" alt="">${extra}${v.sec ? `<span class="len">${mmss(v.sec)}</span>` : ''}</div>
+    <div class="vt">${esc(v.t)}</div><div class="vm">${esc(vline(v))}</div>
+  </button>`;
+const scard = (v, i) => `
+  <button class="v s" data-i="${i}">
+    <div class="th"><img ${IMG} src="${sthumb(v.id)}" onerror="this.onerror=null;this.src='${thumb(v.id)}'" alt=""></div>
+    <div class="vt">${esc(v.t)}</div><div class="vm">${v.v != null ? `조회수 ${fmt(v.v)}회` : ''}</div>
+  </button>`;
+const pcard = (p, i) => `
+  <button class="v" data-pl="${i}">
+    <div class="th">${p.img ? `<img ${IMG} src="${esc(p.img)}" alt="">` : ''}<span class="cnt">동영상<br>${p.n}개</span></div>
+    <div class="vt">${esc(p.t)}</div><div class="vm">재생목록 전체 재생</div>
+  </button>`;
+let ctx = [];
+const reg = list => { const base = ctx.length; ctx.push(...list); return base; };
+
+/* 영상 불러오기 */
+async function videoDetails(ids, kind) {
+  const out = [];
+  for (let i = 0; i < ids.length; i += 50) {
+    const d = await yt('videos', {part: 'snippet,statistics,contentDetails,liveStreamingDetails', id: ids.slice(i, i + 50).join(','), maxResults: 50});
+    for (const it of d.items || []) {
+      const st = it.statistics || {}, sn = it.snippet || {};
+      const date = new Date(it.liveStreamingDetails?.actualStartTime || sn.publishedAt);
+      out.push({id: it.id, t: sn.title, v: st.viewCount != null ? +st.viewCount : null, like: st.likeCount != null ? +st.likeCount : null,
+                cmt: st.commentCount != null ? +st.commentCount : null, sec: isoSec(it.contentDetails?.duration), date, kind,
+                desc: (sn.description || '').slice(0, 400)});
+    }
+  }
+  const order = new Map(ids.map((x, i) => [x, i]));
+  return out.sort((a, b) => order.get(a.id) - order.get(b.id));
+}
+const PREFIX = {long: 'UULF', short: 'UUSH', live: 'UULV'};
+async function uploads(c, kind) {
+  const key = c.id + '|' + kind;
+  if (S.cache[key]) return S.cache[key];
+  let d;
+  try { d = await yt('playlistItems', {part: 'contentDetails', playlistId: PREFIX[kind] + c.id.slice(2), maxResults: 50}); }
+  catch (e) {
+    if (e.reason === 'playlistNotFound' || e.reason === 'forbidden' || /404/.test(e.message)) d = {items: []};
+    else throw e;
+  }
+  const items = await videoDetails((d.items || []).map(x => x.contentDetails.videoId), kind);
+  recordVideos(c.id, items);
+  return (S.cache[key] = items);
+}
+async function playlistVideos(pid, n = 12) {
+  const key = 'pl|' + pid;
+  if (S.cache[key]) return S.cache[key];
+  const d = await yt('playlistItems', {part: 'contentDetails', playlistId: pid, maxResults: n});
+  return (S.cache[key] = await videoDetails((d.items || []).map(x => x.contentDetails.videoId), 'long'));
+}
+async function playlists(c) {
+  const key = c.id + '|pls';
+  if (S.cache[key]) return S.cache[key];
+  const d = await yt('playlists', {part: 'snippet,contentDetails', channelId: c.id, maxResults: 50});
+  return (S.cache[key] = (d.items || []).filter(p => p.contentDetails?.itemCount).map(p => ({id: p.id, t: p.snippet.title, n: p.contentDetails.itemCount,
+    img: (p.snippet.thumbnails?.medium || p.snippet.thumbnails?.default || {}).url || ''})));
+}
+async function homeData(c) {
+  const key = c.id + '|home';
+  if (S.cache[key]) return S.cache[key];
+  const [longs, shorts] = await Promise.all([uploads(c, 'long'), uploads(c, 'short')]);
+  const shelves = [];
+  if (longs.length) shelves.push({t: '동영상', vids: longs.slice(0, 12)});
+  if (shorts.length) shelves.push({t: 'Shorts', shorts: shorts.slice(0, 12)});
+  if (longs.length > 3) shelves.push({t: '인기 동영상', vids: longs.slice().sort((a, b) => (b.v ?? 0) - (a.v ?? 0)).slice(0, 12)});
+  try {
+    const sec = await yt('channelSections', {part: 'snippet,contentDetails', channelId: c.id});
+    const pids = [];
+    for (const s of (sec.items || []).sort((a, b) => (a.snippet?.position ?? 0) - (b.snippet?.position ?? 0)))
+      if (s.snippet?.type === 'singleplaylist' || s.snippet?.type === 'singlePlaylist') pids.push(...(s.contentDetails?.playlists || []).slice(0, 1));
+    if (pids.length) {
+      const pl = await yt('playlists', {part: 'snippet', id: pids.slice(0, 4).join(',')});
+      const names = Object.fromEntries((pl.items || []).map(p => [p.id, p.snippet.title]));
+      for (const pid of pids.slice(0, 4)) {
+        const vids = await playlistVideos(pid);
+        if (vids.length) shelves.push({t: names[pid] || '재생목록', vids, play: pid});
+      }
+    }
+  } catch (e) { if (e.reason === 'quotaExceeded') throw e; }
+  return (S.cache[key] = {feat: longs[0] || shorts[0] || null, shelves});
+}
+
+async function showTab() {
+  const h = S.sel, tab = S.tab, c = cur();
+  if (!c) return;
+  for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', b.dataset.tab === tab);
+  ctx = [];
+  const tb = $('#tb');
+  if (!c.id) { tb.innerHTML = `<div class="nodata">${DATA.at ? '채널을 찾지 못했어요.' : '오른쪽 위 [새로고침]을 눌러 채널 정보를 먼저 불러와 주세요.'}</div>`; return; }
+  if (tab === 'posts') {
+    tb.innerHTML = `<div class="nodata">유튜브 공식 API는 게시물(커뮤니티)을 제공하지 않아서 여기서는 보여드릴 수 없어요.<br><br>
+      <a class="btn-red" href="${esc(ytUrl(c))}/posts" target="_blank" rel="noopener">유튜브에서 게시물 보기 ↗</a></div>`;
+    return;
+  }
+  if (tab === 'analysis') return showAnalysis();
+  tb.innerHTML = '<div class="load">불러오는 중…</div>';
+  try {
+    if (tab === 'home') {
+      const d = await homeData(c);
+      if (S.sel !== h || S.tab !== tab) return;
+      let html = '';
+      if (d.feat) { reg([d.feat]); html += featHTML(d.feat, S.auto); }
+      html += d.shelves.map(s => {
+        let body = '';
+        if (s.vids) { const b = reg(s.vids); body = `<div class="rowx">${s.vids.map((v, i) => vcard(v, b + i)).join('')}</div>`; }
+        else { const b = reg(s.shorts); body = `<div class="rowx sh">${s.shorts.map((v, i) => scard(v, b + i)).join('')}</div>`; }
+        return `<div class="sec"><h3>${esc(s.t)}${s.play ? `<button data-playall="${esc(s.play)}">▶ 모두 재생</button>` : ''}</h3>${body}</div>`;
+      }).join('');
+      tb.innerHTML = html || '<div class="nodata">올린 영상이 없어요.</div>';
+      return;
+    }
+    if (tab === 'playlists') {
+      const p = await playlists(c);
+      if (S.sel !== h || S.tab !== tab) return;
+      S.pls = p;
+      tb.innerHTML = p.length ? `<div class="grid">${p.map((x, i) => pcard(x, i)).join('')}</div>` : '<div class="nodata">재생목록이 없어요.</div>';
+      return;
+    }
+    const kind = {videos: 'long', shorts: 'short', live: 'live'}[tab];
+    const items = await uploads(c, kind);
+    if (S.sel !== h || S.tab !== tab) return;
+    renderVideos(items, kind);
+  } catch (e) {
+    if (S.sel === h && S.tab === tab) tb.innerHTML = `<div class="nodata">${esc(e.message)}</div>`;
+  }
+}
+function renderVideos(items, kind) {
+  const tb = $('#tb');
+  if (!items.length) { tb.innerHTML = `<div class="nodata">${{long: '동영상이', short: 'Shorts가', live: '라이브가'}[kind]} 없어요.</div>`; return; }
+  ctx = [];
+  const list = items.slice();
+  if (S.vsort === 'pop') list.sort((a, b) => (b.v ?? -1) - (a.v ?? -1));
+  const b = reg(list);
+  tb.innerHTML = `<div class="chips"><button data-vs="new" aria-pressed="${S.vsort === 'new'}">최신순</button><button data-vs="pop" aria-pressed="${S.vsort === 'pop'}">인기순</button><span class="vm" style="align-self:center">최근 ${items.length}개</span></div>
+    <div class="grid${kind === 'short' ? ' sh' : ''}">${list.map((v, i) => kind === 'short' ? scard(v, b + i) : vcard(v, b + i)).join('')}</div>
+    <a class="more" href="${esc(ytUrl(cur()))}/${{long: 'videos', short: 'shorts', live: 'streams'}[kind]}" target="_blank" rel="noopener">유튜브에서 더 보기 ↗</a>`;
+}
+function featHTML(v, auto) {
+  return `<div class="feat"><div class="pl" id="fp"><iframe src="https://www.youtube.com/embed/${encodeURIComponent(v.id)}?rel=0&playsinline=1${auto ? '&autoplay=1&mute=0' : ''}"
+      allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <div><h4>${esc(v.t)}</h4><div class="vm">${esc(vline(v))}</div>
+    <div class="btns"><a href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">유튜브에서 보기 ↗</a></div>
+    ${v.desc ? `<p>${esc(v.desc)}</p>` : ''}</div></div>`;
+}
+
+/* =============== 분석 =============== */
+async function showAnalysis(fresh) {
+  const h = S.sel, c = cur(), tb = $('#tb');
+  const key = c.id + '|an';
+  if (fresh) for (const k of ['long', 'short', 'live', 'an']) delete S.cache[c.id + '|' + k];
+  if (!S.cache[key]) {
+    tb.innerHTML = '<div class="load">최근 영상들의 날짜·조회수·좋아요·댓글을 불러오는 중…</div>';
+    try {
+      const [longs, shorts, lives] = await Promise.all([uploads(c, 'long'), uploads(c, 'short'), uploads(c, 'live')]);
+      const base = longs.slice(0, 30).filter(v => daysAgo(v.date) >= 7 && v.v != null).map(v => v.v);
+      S.cache[key] = {items: [...longs, ...shorts, ...lives], baseline: median(base), baseN: base.length,
+                      lastLong: longs[0] ? ago(longs[0].date) : ''};
+    } catch (e) { if (S.sel === h && S.tab === 'analysis') tb.innerHTML = `<div class="nodata">${esc(e.message)}</div>`; return; }
+  }
+  if (S.sel !== h || S.tab !== 'analysis') return;
+  renderAnalysis(S.cache[key]);
+}
+
+function renderAnalysis(d) {
+  const c = cur(), tb = $('#tb');
+  ctx = [];
+  const subs = c.subs;
+  const today = startOfDay(new Date());
+  const last = S.per === 'last';
+  const all = d.items;
+  let from = new Date(today); if (!last) from.setDate(from.getDate() - (S.per - 1));
+  const inPer = last
+    ? all.filter(x => S.kind === 'all' || x.kind === S.kind).sort((a, b) => b.date - a.date).slice(0, 10)
+    : all.filter(x => startOfDay(x.date) >= from && (S.kind === 'all' || x.kind === S.kind));
+  if (last && inPer.length) from = startOfDay(inPer[inPer.length - 1].date);
+  const views = inPer.filter(x => x.v != null).map(x => x.v);
+  const sum = views.reduce((a, b) => a + b, 0);
+  const avg = views.length ? sum / views.length : null;
+  const longs = inPer.filter(x => x.kind === 'long' && x.v != null);
+  const longAvg = longs.length ? longs.reduce((a, b) => a + b.v, 0) / longs.length : null;
+  const likeItems = inPer.filter(x => x.like != null && x.v);
+  const likeRate = likeItems.length ? likeItems.reduce((a, b) => a + b.like, 0) / likeItems.reduce((a, b) => a + b.v, 0) : null;
+  const cmtItems = inPer.filter(x => x.cmt != null);
+  const cmtAvg = cmtItems.length ? cmtItems.reduce((a, b) => a + b.cmt, 0) / cmtItems.length : null;
+  const lens = longs.map(x => x.sec).filter(Boolean);
+  const vsBase = (longAvg != null && d.baseline) ? (longAvg / d.baseline - 1) : null;
+  const cnt = k => inPer.filter(x => x.kind === k).length;
+
+  let buckets = [];
+  if (last) {
+    buckets = inPer.slice().reverse().map(x => ({label: md(x.date), val: x.v || 0, n: 1, k: KIND[x.kind]}));
+  } else if (S.per === 7) {
+    for (let i = 0; i < 7; i++) {
+      const day = new Date(from); day.setDate(from.getDate() + i);
+      const its = inPer.filter(x => dayKey(x.date) === dayKey(day));
+      buckets.push({label: `${md(day)}(${DOW[day.getDay()]})`, val: its.reduce((a, b) => a + (b.v || 0), 0), n: its.length});
+    }
+  } else {
+    for (let s = new Date(from); s <= today; s.setDate(s.getDate() + 7)) {
+      const e = new Date(s); e.setDate(s.getDate() + 6); if (e > today) e.setTime(today.getTime());
+      const its = inPer.filter(x => startOfDay(x.date) >= s && startOfDay(x.date) <= e && x.v != null);
+      buckets.push({label: `${md(s)}~${md(e)}`, val: its.length ? its.reduce((a, b) => a + b.v, 0) / its.length : 0, n: its.length});
+    }
+  }
+  const bmax = Math.max(1, ...buckets.map(b => b.val));
+  const barsHTML = list => `<div class="bars">${list.map(b => `<div><i class="${b.val ? '' : 'z'}" style="height:${Math.max(1, b.val / bmax * 100)}%">${b.val ? `<em>${fmt(b.val)}</em>` : ''}</i><label>${b.label}</label><small>${b.k || (b.n ? `영상 ${b.n}개` : '업로드 없음')}</small></div>`).join('')}</div>`;
+
+  const ranked = inPer.filter(x => x.v != null).sort((a, b) => b.v - a.v);
+  const top = ranked[0];
+  const reg0 = reg(ranked);
+
+  const monthAgo = new Date(today.getTime() - 29 * 864e5);
+  const allMonth = all.filter(x => startOfDay(x.date) >= monthAgo && x.v != null && (S.kind === 'all' || x.kind === S.kind));
+  const dow = DOW.map((t, i) => { const its = allMonth.filter(x => x.date.getDay() === i); return {label: t, val: its.length ? its.reduce((a, b) => a + b.v, 0) / its.length : 0, n: its.length}; });
+  const dmax = Math.max(1, ...dow.map(b => b.val));
+
+  const hist = store.get('hist', {})[c.id] || {};
+  const hk = Object.keys(hist).sort();
+  let histHTML;
+  if (hk.length < 2) {
+    histHTML = `<div class="nodata">오늘부터 이 브라우저에 기록을 쌓고 있어요. 매일 한 번 [새로고침]하고 이 채널을 열면, 여기에 <b>날짜별 실제 조회수 증가</b>와 <b>구독자 변화</b>가 나와요.</div>`;
+  } else {
+    const rows = [];
+    for (let i = 1; i < hk.length; i++) {
+      const a = hist[hk[i - 1]], b = hist[hk[i]];
+      let gain = 0;
+      for (const id in b.v) if (a.v[id] != null) gain += Math.max(0, b.v[id] - a.v[id]);
+      rows.push({label: hk[i].slice(5).replace('-', '/'), val: gain, s: (b.s != null && a.s != null) ? b.s - a.s : null});
+    }
+    const lastRows = rows.slice(-14), gm = Math.max(1, ...lastRows.map(r => r.val));
+    histHTML = `<div class="bars">${lastRows.map(r => `<div><i class="${r.val ? '' : 'z'}" style="height:${Math.max(1, r.val / gm * 100)}%">${r.val ? `<em>+${fmt(r.val)}</em>` : ''}</i><label>${r.label}</label><small>${r.s == null ? '' : `구독 ${r.s >= 0 ? '+' : ''}${fmt(r.s)}`}</small></div>`).join('')}</div>`;
+  }
+
+  const kpi = (t, v, s, cls = '') => `<div class="kpi"><span>${t}</span><b class="${cls}">${v}</b>${s ? `<small>${s}</small>` : ''}</div>`;
+  tb.innerHTML = `
+    <div class="an-top">
+      <div class="seg" id="per"><button data-per="7" aria-pressed="${S.per === 7}">이번 주 (7일)</button><button data-per="30" aria-pressed="${S.per === 30}">한 달 (30일)</button><button data-per="last" aria-pressed="${last}">최근 영상 10개</button></div>
+      <div class="seg" id="kind">${[['all', '전체'], ['long', '롱폼'], ['short', '쇼츠'], ['live', '라이브']].map(([k, t]) => `<button data-kind="${k}" aria-pressed="${S.kind === k}">${t}</button>`).join('')}</div>
+      <span class="note">${last ? '기간과 상관없이 최근 올린 10개' : `${md(from)} ~ ${md(today)} 업로드 기준`} · <button id="anre" style="border:0;background:none;color:var(--blue);padding:0">다시 분석</button></span>
+    </div>
+    ${!inPer.length && !last ? `<div class="box" style="border-color:var(--red)"><h4>최근 ${S.per}일 동안 올린 영상이 없어요</h4><div class="nodata" style="padding:0">${d.lastLong ? `마지막 동영상 업로드: <b>${esc(d.lastLong)}</b> · ` : ''}활동이 뜸한 채널은 <button data-per="last" style="border:0;background:none;color:var(--blue);padding:0;font-weight:700">최근 영상 10개 기준</button>으로 보면 돼요.</div></div>` : ''}
+    <div class="kpis">
+      ${kpi('업로드', `${inPer.length}개`, `롱폼 ${cnt('long')} · 쇼츠 ${cnt('short')} · 라이브 ${cnt('live')}`)}
+      ${kpi('영상당 평균 조회수', fmt(avg), `중앙값 ${fmt(median(views))}`)}
+      ${kpi('구독자 대비 조회율', pct(avg, subs), `평균 조회수 ÷ 구독자 ${fmt(subs)}`)}
+      ${kpi('평소 대비 (롱폼)', vsBase == null ? '-' : `${vsBase >= 0 ? '+' : ''}${Math.round(vsBase * 100)}%`, d.baseline ? `평소 롱폼 중앙값 ${fmt(d.baseline)} (영상 ${d.baseN}개)` : '비교할 영상 부족', vsBase == null ? '' : vsBase >= 0 ? 'up' : 'dn')}
+      ${kpi('좋아요율', pct(likeRate, 1), '좋아요 ÷ 조회수')}
+      ${kpi('영상당 평균 댓글', fmt(cmtAvg), cmtItems.length ? `${cmtItems.length}개 영상 기준` : '')}
+      ${kpi('총 조회수', fmt(sum), '기간 내 올린 영상 합계')}
+      ${kpi('롱폼 평균 길이', lens.length ? mmss(Math.round(lens.reduce((a, b) => a + b, 0) / lens.length)) : '-', '')}
+    </div>
+    <div class="cols">
+      <div class="box"><h4>${last ? '영상별 조회수' : S.per === 7 ? '일자별 조회수' : '주간 평균 영상 조회수'}</h4>
+        <div class="sub">${last ? '최근 10개를 올린 순서대로' : S.per === 7 ? '그날 올린 영상들이 지금까지 받은 조회수 합계' : '그 주에 올린 영상 1개당 평균 조회수'}</div>
+        ${inPer.length ? barsHTML(buckets) : '<div class="nodata">이 기간에 올라온 영상이 없어요.</div>'}</div>
+      <div class="box"><h4>기간 1위 영상</h4><div class="sub">${last ? '최근 10개' : md(from) + ' 이후 업로드'} 중 조회수 최고</div>
+        ${top ? `<div class="top1">${vcard(top, reg0, `<span class="tag">1위</span>`)}
+          <div class="vm">좋아요 ${fmt(top.like)} · 댓글 ${fmt(top.cmt)} · 좋아요율 ${pct(top.like, top.v)}${avg ? ` · 평균의 ${Math.round(top.v / avg * 10) / 10}배` : ''}</div></div>` : '<div class="nodata">영상이 없어요.</div>'}</div>
+    </div>
+    <div class="box"><h4>조회수 순위</h4><div class="sub">기간 내 업로드 ${ranked.length}개 · 제목을 누르면 재생</div>
+      ${ranked.length ? `<table class="rank"><thead><tr><th></th><th>제목</th><th>조회수</th><th>좋아요</th><th>댓글</th></tr></thead><tbody>${ranked.slice(0, 10).map((x, i) => `<tr><td class="r">${i + 1}</td>
+        <td class="t"><button data-i="${reg0 + i}"><span class="kind">${KIND[x.kind]}</span>${esc(x.t)}</button><div style="width:${x.v / ranked[0].v * 100}%"></div></td>
+        <td class="n">${fmt(x.v)}<small>${md(x.date)}(${DOW[x.date.getDay()]})</small></td>
+        <td class="n">${fmt(x.like)}<small>좋아요 ${pct(x.like, x.v)}</small></td>
+        <td class="n">${fmt(x.cmt)}<small>&nbsp;</small></td></tr>`).join('')}</tbody></table>` : '<div class="nodata">영상이 없어요.</div>'}</div>
+    <div class="cols">
+      <div class="box"><h4>요일별 평균 조회수</h4><div class="sub">최근 30일 업로드 ${allMonth.length}개 기준 · 언제 올린 영상이 잘 됐는지</div>
+        ${allMonth.length ? `<div class="bars" style="height:170px">${dow.map(b => `<div><i class="${b.val ? '' : 'z'}" style="height:${Math.max(1, b.val / dmax * 100)}%">${b.val ? `<em>${fmt(b.val)}</em>` : ''}</i><label>${b.label}</label><small>${b.n}개</small></div>`).join('')}</div>` : '<div class="nodata">영상이 없어요.</div>'}</div>
+      <div class="box"><h4>날짜별 실제 조회수 증가 · 구독자 변화</h4><div class="sub">이 브라우저가 매일 저장한 숫자의 차이</div>${histHTML}</div>
+    </div>
+    <div class="box" id="cmt"><h4>댓글 반응</h4><div class="nodata">${ranked.length ? '댓글 불러오는 중…' : '영상이 없어요.'}</div></div>
+    <div class="box"><h4>시청자 연령·성별</h4><div class="nodata" style="padding:0">유튜브는 시청자 연령·성별·지역을 <b>채널 주인(유튜브 스튜디오)에게만</b> 보여줘서 외부에서는 가져올 수 없어요. 협업 제안 때는 채널 측에 유튜브 스튜디오 ‘시청자층’ 화면 캡처를 요청하는 게 가장 정확해요.</div></div>
+    <div class="nodata" style="font-size:12.5px">숫자는 유튜브 공식 API 기준이에요. 좋아요를 숨긴 영상이나 댓글을 끈 영상은 '-'로 나와요.</div>`;
+  if (ranked.length) loadComments(ranked.slice(0, 10));
+}
+
+/* 댓글 반응 */
+async function loadComments(vids) {
+  const h = S.sel, c = cur(), key = vids.map(v => v.id).join(',');
+  if (!S.cm[key]) {
+    let fail = 0;
+    const res = await pool(vids, 4, async v => {
+      const d = await yt('commentThreads', {part: 'snippet', videoId: v.id, order: 'relevance', maxResults: 50, textFormat: 'plainText'});
+      return (d.items || []).map(t => {
+        const s = t.snippet.topLevelComment.snippet;
+        return {vid: v.id, txt: s.textOriginal || s.textDisplay || '', author: s.authorDisplayName || '', like: s.likeCount || 0,
+                reply: t.snippet.totalReplyCount || 0, date: new Date(s.publishedAt), owner: s.authorChannelId?.value === c.id};
+      });
+    });
+    const comments = [];
+    for (const r of res) { if (r instanceof Error) { if (r.reason !== 'commentsDisabled') fail++; } else comments.push(...r); }
+    if (res.some(r => r instanceof Error && r.reason === 'quotaExceeded')) { if ($('#cmt')) $('#cmt').innerHTML = `<h4>댓글 반응</h4><div class="nodata">${esc(REASON.quotaExceeded)}</div>`; return; }
+    S.cm[key] = {comments, videos: vids.length, fail};
+  }
+  const box = $('#cmt');
+  if (!box || S.sel !== h || S.tab !== 'analysis') return;
+  const d = S.cm[key], title = {}, idx = {};
+  const base = reg(vids);
+  vids.forEach((v, i) => { title[v.id] = v.t; idx[v.id] = base + i; });
+  const list = d.comments.filter(x => !x.owner && x.txt);
+  const top = k => list.filter(x => x[k] > 0).sort((a, b) => b[k] - a[k]).slice(0, 10);
+  const ul = (rows, k, unit) => rows.length ? `<ol class="cm">${rows.map((x, i) => `<li><span class="r">${i + 1}</span>
+      <span class="c">${fmt(x[k])}<small>${unit} · ${k === 'like' ? '답글 ' + fmt(x.reply) : '좋아요 ' + fmt(x.like)}</small></span>
+      <div><div class="tx">${esc(x.txt)}</div><div class="mt">${esc(x.author)} · ${esc(ago(x.date))} · <button data-i="${idx[x.vid]}">${esc((title[x.vid] || '영상').slice(0, 40))}</button></div></div></li>`).join('')}</ol>`
+    : '<div class="nodata">댓글이 없어요.</div>';
+  box.innerHTML = `<h4>댓글 반응</h4>
+    <div class="sub">조회수 상위 영상 ${d.videos}개의 인기 댓글 ${list.length}개 중에서 골랐어요 (채널 주인 댓글 제외)${d.fail ? ` · ${d.fail}개 영상은 댓글을 못 불러왔어요` : ''}</div>
+    <div class="cols" style="gap:24px">
+      <div><h4 style="margin-bottom:6px">좋아요 많은 댓글 TOP 10</h4>${ul(top('like'), 'like', '좋아요')}</div>
+      <div><h4 style="margin-bottom:6px">답글 많은 댓글 TOP 10</h4><div class="sub" style="margin:0 0 6px">싫어요 수는 유튜브가 공개하지 않아서, 반응이 갈린 댓글은 답글 수로 봐요</div>${ul(top('reply'), 'reply', '답글')}</div>
+    </div>`;
+}
+
+/* =============== 재생 팝업 =============== */
+function play(i) {
+  const v = ctx[i];
+  if (!v) return;
+  S.mi = i;
+  const short = v.kind === 'short';
+  $('#mp').className = 'mp' + (short ? ' s' : '');
+  $('#mp').innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(v.id)}?autoplay=1&rel=0&playsinline=1"
+    allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  $('#mi').innerHTML = `<b>${esc(v.t || '')}</b><span>${esc(vline(v))}</span>
+    <button data-m="prev" ${i <= 0 ? 'disabled' : ''}>← 이전</button><button data-m="next" ${i >= ctx.length - 1 ? 'disabled' : ''}>다음 →</button>
+    <a href="https://www.youtube.com/${short ? 'shorts/' : 'watch?v='}${esc(v.id)}" target="_blank" rel="noopener">유튜브에서 보기 ↗</a><button data-m="close">닫기 ✕</button>`;
+  $('#modal').classList.add('on');
+  const fp = $('#fp iframe'); if (fp && fp.src.includes('autoplay=1')) fp.src = fp.src.replace('&autoplay=1', '');
+}
+function playList(pid, title) {
+  S.mi = -1;
+  $('#mp').className = 'mp';
+  $('#mp').innerHTML = `<iframe src="https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(pid)}&autoplay=1&rel=0"
+    allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  $('#mi').innerHTML = `<b>${esc(title || '재생목록')}</b><a href="https://www.youtube.com/playlist?list=${esc(pid)}" target="_blank" rel="noopener">유튜브에서 보기 ↗</a><button data-m="close">닫기 ✕</button>`;
+  $('#modal').classList.add('on');
+}
+function closeModal() { $('#modal').classList.remove('on'); $('#mp').innerHTML = ''; S.mi = -1; }
+$('#modal').addEventListener('click', e => {
+  const b = e.target.closest('[data-m]');
+  if (e.target === $('#modal') || b?.dataset.m === 'close') return closeModal();
+  if (b?.dataset.m === 'prev') play(S.mi - 1);
+  if (b?.dataset.m === 'next') play(S.mi + 1);
+});
+
+/* =============== API 키 =============== */
+function openKey(msg) { $('#keyi').value = KEY; $('#keye').textContent = msg || ''; $('#keyd').classList.add('on'); setTimeout(() => $('#keyi').focus(), 50); }
+$('#keyc').addEventListener('click', () => $('#keyd').classList.remove('on'));
+$('#keyf').addEventListener('submit', async e => {
+  e.preventDefault();
+  const k = $('#keyi').value.trim();
+  if (!/^AIza[\w-]{30,}$/.test(k)) { $('#keye').textContent = 'AIza로 시작하는 39자리 키를 넣어 주세요.'; return; }
+  KEY = k;
+  $('#keye').textContent = '확인하는 중…';
+  try {
+    await yt('channels', {part: 'id', forHandle: '@YouTube'});
+    store.set('key', KEY);
+    $('#keyd').classList.remove('on');
+    if (!DATA.at) refreshAll();
+  } catch (err) { $('#keye').textContent = err.message; }
+});
+$('#set').addEventListener('click', () => openKey());
+
+/* =============== 이벤트 =============== */
+$('#ref').addEventListener('click', () => { S.cache = {}; S.cm = {}; refreshAll(); });
+$('#gseg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.g = b.dataset.g; store.set('g', S.g); renderList(); $('#list').scrollTop = 0; });
+$('#sseg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.sort = b.dataset.s; store.set('sort', S.sort); renderList(); $('#list').scrollTop = 0; });
+$('#q').addEventListener('input', e => { S.q = e.target.value; renderList(); });
+$('#auto').addEventListener('change', e => { S.auto = e.target.checked; store.set('auto', S.auto); });
+$('#list').addEventListener('click', e => { const r = e.target.closest('.row'); if (r) open(r.dataset.h); });
+$('#view').addEventListener('click', e => {
+  const t = e.target;
+  const tab = t.closest('[data-tab]') || t.closest('[data-go]');
+  if (tab) { S.tab = tab.dataset.tab || tab.dataset.go; store.set('tab', S.tab); const c = cur(); if (c) $('#head').innerHTML = headHTML(c); showTab(); return; }
+  const v = t.closest('[data-i]');
+  if (v) return play(+v.dataset.i);
+  const pl = t.closest('[data-pl]');
+  if (pl) { const p = S.pls?.[+pl.dataset.pl]; if (p) playList(p.id, p.t); return; }
+  const pa = t.closest('[data-playall]');
+  if (pa) return playList(pa.dataset.playall, '모두 재생');
+  const vs = t.closest('[data-vs]');
+  if (vs) { S.vsort = vs.dataset.vs; const c = cur(), kind = {videos: 'long', shorts: 'short', live: 'live'}[S.tab]; const it = S.cache[c.id + '|' + kind]; if (it) renderVideos(it, kind); return; }
+  const per = t.closest('[data-per]');
+  if (per) { S.per = per.dataset.per === 'last' ? 'last' : +per.dataset.per; store.set('per', S.per); renderAnalysis(S.cache[cur().id + '|an']); return; }
+  const kd = t.closest('[data-kind]');
+  if (kd) { S.kind = kd.dataset.kind; renderAnalysis(S.cache[cur().id + '|an']); return; }
+  if (t.id === 'anre') return showAnalysis(true);
+  if (t.id === 'desc' || t.classList.contains('tx')) return t.classList.toggle('open');
+  if (t.id === 'one' && S.sel) {
+    const c = cur();
+    for (const k of Object.keys(S.cache)) if (k.startsWith(c.id + '|')) delete S.cache[k];
+    t.textContent = '불러오는 중…';
+    refreshOne(c).then(() => { if (S.sel === c.h) open(c.h); });
+  }
+});
+async function refreshOne(c) {
+  if (!c.id) return;
+  try {
+    const d = await yt('channels', {part: 'snippet,statistics,brandingSettings', id: c.id});
+    const it = d.items?.[0];
+    if (!it) return;
+    const sn = it.snippet || {}, st = it.statistics || {}, br = it.brandingSettings || {};
+    Object.assign(DATA.ch[c.id] ||= {}, {title: sn.title, desc: sn.description || '', custom: sn.customUrl || '',
+      avatar: (sn.thumbnails?.high || sn.thumbnails?.medium || {}).url || '',
+      banner: br.image?.bannerExternalUrl ? br.image.bannerExternalUrl + '=w2120-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj' : '',
+      subs: st.hiddenSubscriberCount ? null : +st.subscriberCount, vcount: +st.videoCount, views: +st.viewCount});
+    store.set('data', DATA);
+    build();
+  } catch (e) { alertBar(e.message); }
+}
+document.addEventListener('keydown', e => {
+  if ($('#keyd').classList.contains('on')) return;
+  if ($('#modal').classList.contains('on')) {
+    if (e.key === 'Escape') closeModal();
+    else if (e.key === 'ArrowRight' && S.mi >= 0) play(Math.min(ctx.length - 1, S.mi + 1));
+    else if (e.key === 'ArrowLeft' && S.mi > 0) play(S.mi - 1);
+    return;
+  }
+  if (e.target.matches('input') && e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  if (e.key === '/') { e.preventDefault(); $('#q').focus(); return; }
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  if (!S.rows.length) return;
+  e.preventDefault();
+  let i = S.rows.findIndex(c => c.h === S.sel);
+  i = e.key === 'ArrowDown' ? Math.min(S.rows.length - 1, i + 1) : Math.max(0, i - 1);
+  open(S.rows[i].h);
+  document.querySelector(`.row[data-h="${CSS.escape(S.rows[i].h)}"]`)?.scrollIntoView({block: 'nearest'});
+  if (e.target.matches('input')) e.target.blur();
+});
+
+/* 시작 */
+build(); renderList(); status(); showUnits();
+if (!KEY) openKey();
+else if (!DATA.at || Date.now() - DATA.at > 12 * 3600e3) refreshAll();
+}
+</script>
+</body>
+</html>
