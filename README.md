@@ -1,6 +1,6 @@
 # 연예인 유튜브 채널
 
-https://youngdoolee-create.github.io/Celebrity-YouTube/
+https://photo-celebrity-youtube.github.io/
 
 연예인 개인 유튜브 채널 모아보기. 사이트를 여는 사람은 API 키가 필요 없습니다.
 

@@ -262,7 +262,7 @@ const ago = d => {
 const daysAgo = d => (Date.now() - d) / 864e5;
 
 /* =============== 데이터 (매일 아침 GitHub이 모아 둔 파일) =============== */
-const RAW = 'https://raw.githubusercontent.com/youngdoolee-create/Celebrity-YouTube/data/';
+const RAW = 'https://raw.githubusercontent.com/photo-celebrity-youtube/photo-celebrity-youtube.github.io/data/';
 const BASE = window.DATA_BASE || (location.hostname.endsWith('github.io') ? RAW : 'data/');
 const bust = () => '?t=' + Math.floor(Date.now() / 300000);
 const DORMANT_DAYS = 183;
