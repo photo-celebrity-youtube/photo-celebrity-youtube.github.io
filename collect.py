@@ -237,6 +237,17 @@ def main():
                               "vcount": int(st.get("videoCount", 0)), "views": int(st.get("viewCount", 0))}
     print(f"채널 정보: {len(meta)}개 · 지금까지 {UNITS['n']} 사용")
 
+    # 새로 넣은 채널(ofc 표시) 중 소개글에 official이 들어간 채널은 사이트에서 뺀다
+    excluded = []
+    for c in channels:
+        cid = ids.get(c["h"])
+        if c.get("ofc") and cid in meta and "official" in (meta[cid]["desc"] or "").lower():
+            excluded.append({"name": c["name"], "h": c["h"], "title": meta[cid]["title"]})
+    ex_h = {e["h"] for e in excluded}
+    channels = [c for c in channels if c["h"] not in ex_h]
+    uniq = sorted({ids[c["h"]] for c in channels if c["h"] in ids})
+    print(f"소개글 official 제외: {len(excluded)}개")
+
     # 날짜별 기록 (구독자·채널 전체 조회수)
     for cid, m in meta.items():
         days = hist.setdefault(cid, {})
@@ -290,7 +301,8 @@ def main():
             full["hist"] = hist.get(cid, {})
             save(OUT / "ch" / f"{cid}.json", full)
 
-    save(OUT / "list.json", {"updated": NOW.isoformat(), "units": UNITS["n"], "fails": len(fails), "channels": rows})
+    save(OUT / "list.json", {"updated": NOW.isoformat(), "units": UNITS["n"], "fails": len(fails), "channels": rows,
+                             "excluded": excluded})
     save(OUT / "ids.json", ids)
     save(OUT / "history.json", hist)
     print(f"끝: 채널 {len(rows)}개 · 실패 {len(fails)}개 · API 사용 {UNITS['n']}")
