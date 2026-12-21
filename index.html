@@ -36,8 +36,6 @@ h1 i::after{content:"";position:absolute;left:10px;top:5px;border:4px solid tran
 #ref{border:0;background:var(--red);color:#fff;font-weight:700;padding:0 16px;height:38px;border-radius:10px;white-space:nowrap}
 #ref:disabled{opacity:.6;cursor:default}
 #st{font-size:13px;color:var(--mute);white-space:nowrap}
-.units{font-size:12px;color:var(--mute);white-space:nowrap}
-.btn-red{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:20px;background:var(--red);color:#fff;text-decoration:none;font-weight:700}
 .ghost{border:1px solid var(--line);background:none;border-radius:10px;height:38px;padding:0 12px;font-weight:600}
 #bar{height:3px;background:var(--red);width:0;transition:width .3s}
 </style>
@@ -56,7 +54,6 @@ h1 i::after{content:"";position:absolute;left:10px;top:5px;border:4px solid tran
   <div class="tools">
     <label class="auto"><input type="checkbox" id="auto" checked>홈에서 바로 재생</label>
     <span id="st"></span>
-    <span id="units" class="units"></span>
     <button id="set" class="ghost">설정</button>
     <button id="ref">새로고침</button>
   </div>
@@ -232,7 +229,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr)
 #keyd .row2{display:flex;gap:8px;justify-content:flex-end}
 #keyd button{height:42px;border-radius:10px;padding:0 16px;font-weight:700;border:0;background:var(--chip)}
 #keyd button[type=submit]{background:var(--red);color:#fff}
-#keyd .err{color:var(--red);font-size:13px;min-height:1em}
+#keyd .err{color:var(--red);font-size:13px;min-height:1em;white-space:pre-line;overflow-wrap:anywhere}
 </style>
 <div id="keyd" role="dialog" aria-modal="true"><form id="keyf">
   <h2>유튜브 API 키 넣기</h2>
@@ -314,10 +311,15 @@ async function yt(path, params, cost = 1) {
   addUnits(cost);
   if (d.error) {
     const why = d.error.errors?.[0]?.reason || d.error.status || '';
-    let msg = REASON[why];
-    if (!msg && /referer|referrer/i.test(d.error.message || '')) msg = REASON.ipRefererBlocked;
-    if (!msg && /API key not valid/i.test(d.error.message || '')) msg = REASON.keyInvalid;
-    const e = new ApiError(msg || `유튜브 API 오류 (${why || r.status})`);
+    const info = (d.error.details || []).map(x => x.reason || '').join(' ');
+    const raw = d.error.message || '';
+    let msg;
+    if (/REFERRER_BLOCKED/.test(info) || /referer|referrer/i.test(raw)) msg = `API 키의 '웹사이트 제한'에 이 주소가 없어요. 구글 클라우드의 키 설정에서 웹사이트 제한에 ${location.origin}/* 를 넣고 저장해 주세요. (저장 후 반영까지 최대 5분)`;
+    else if (/SERVICE_BLOCKED/.test(info)) msg = "API 키의 'API 제한'에 YouTube Data API v3가 선택돼 있지 않아요. 키 설정에서 선택하고 저장해 주세요. (반영까지 최대 5분)";
+    else if (/SERVICE_DISABLED|accessNotConfigured/.test(info + why) || /has not been used|is disabled/i.test(raw)) msg = '이 프로젝트에서 YouTube Data API v3가 아직 꺼져 있어요. 라이브러리에서 [사용]을 눌러 주세요. 방금 켰다면 5분쯤 뒤에 다시 해 주세요.';
+    else if (/API_KEY_INVALID/.test(info) || /API key not valid/i.test(raw) || why === 'keyInvalid') msg = REASON.keyInvalid;
+    else msg = REASON[why];
+    const e = new ApiError((msg || '유튜브 API 오류') + (raw ? `\n(유튜브 원문: ${raw.slice(0, 180)})` : ''));
     e.reason = why;
     throw e;
   }
