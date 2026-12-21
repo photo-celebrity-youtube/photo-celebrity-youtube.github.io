@@ -54,7 +54,7 @@ h1 i::after{content:"";position:absolute;left:10px;top:5px;border:4px solid tran
     <button data-s="hot" aria-pressed="false">최근 한 달 인기순</button>
   </div>
   <input id="q" type="search" placeholder="이름·채널 검색 ( / )" autocomplete="off">
-  <button id="dorm" class="ghost" hidden></button>
+  <button id="dorm" class="ghost" title="마지막 업로드가 6개월 넘은 채널" hidden></button>
   <div class="tools">
     <label class="auto"><input type="checkbox" id="auto" checked>홈에서 바로 재생</label>
     <span id="st"></span>
@@ -322,14 +322,14 @@ function renderList() {
   $('#cf').textContent = S.all.filter(c => c.g === 'f' && (S.dormant || !c.dormant)).length;
   const nd = S.all.filter(c => c.g === S.g && c.dormant).length;
   $('#dorm').hidden = !nd;
-  $('#dorm').textContent = S.dormant ? `잠수 채널 숨기기` : `잠수 ${nd}개 숨김 · 보기`;
+  $('#dorm').textContent = S.dormant ? `공백채널 숨기기` : `공백채널 ${nd}개 숨김 · 보기`;
   S.rows = visible();
   const hot = S.sort === 'hot';
   $('#list').innerHTML = S.rows.length ? S.rows.map((c, i) => `
     <button class="row${c.h === S.sel ? ' on' : ''}" data-h="${esc(c.h)}" role="listitem">
       <span class="rk">${i + 1}</span>
       ${c.avatar ? `<img class="av" ${IMG} src="${esc(c.avatar)}" alt="">` : '<span class="av"></span>'}
-      <span><div class="nm">${esc(c.name)}${c.dormant ? ' <small class="zz">잠수</small>' : ''}</div><div class="ct">${esc(c.title || (c.missing ? '채널을 찾지 못함' : c.h))}</div></span>
+      <span><div class="nm">${esc(c.name)}${c.dormant ? ' <small class="zz" title="마지막 업로드가 6개월 넘은 채널">공백</small>' : ''}</div><div class="ct">${esc(c.title || (c.missing ? '채널을 찾지 못함' : c.h))}</div></span>
       <span class="num">${hot
         ? `<b class="k">${c.best ? fmt(c.best.v) + '회' : '-'}</b><span>구독 ${fmt(c.subs)}</span>`
         : `<b${S.sort === 'subs' ? ' class="k"' : ''}>${fmt(c.subs)}</b><span>한 달 최고 ${c.best ? fmt(c.best.v) : '-'}</span>`}</span>
@@ -421,7 +421,7 @@ async function showTab() {
   if (S.sel !== h || S.tab !== tab) return;
   if (tab === 'home') $('#head').innerHTML = headHTML(c);
   if (d.dormant && !((d.long || []).length || (d.short || []).length)) {
-    tb.innerHTML = `<div class="nodata">6개월 넘게 업로드가 없는 잠수 채널이라 영상 정보는 모으지 않았어요.${c.lastAny ? ` 마지막 업로드: ${esc(ago(new Date(c.lastAny)))}` : ''}<br><br><a class="btn-red" href="${esc(ytUrl(c))}/videos" target="_blank" rel="noopener">유튜브에서 보기 ↗</a></div>`;
+    tb.innerHTML = `<div class="nodata">6개월 넘게 업로드가 없는 공백채널이라 영상 정보는 모으지 않았어요.${c.lastAny ? ` 마지막 업로드: ${esc(ago(new Date(c.lastAny)))}` : ''}<br><br><a class="btn-red" href="${esc(ytUrl(c))}/videos" target="_blank" rel="noopener">유튜브에서 보기 ↗</a></div>`;
     return;
   }
   if (tab === 'analysis') return renderAnalysis(d);
